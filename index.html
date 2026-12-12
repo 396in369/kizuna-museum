@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KIZUNA MUSEUM Ω</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#242422;color:white;font:14px system-ui,sans-serif;overflow:hidden}
+#room,#art,header,footer{position:fixed;inset:0;pointer-events:none}
+#room{pointer-events:auto;touch-action:none;cursor:grab;user-select:none}
+#room:active{cursor:grabbing}
+#art{overflow:hidden}
+#art>*{position:absolute;transform-origin:0 0;backface-visibility:hidden}
+header,footer{padding:clamp(16px,3vw,42px);display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(#121618ac,transparent);bottom:auto;padding-bottom:60px;text-shadow:0 1px 5px #0006}
+h1{font:normal clamp(18px,2vw,32px) Georgia,serif;letter-spacing:.14em;margin:0 0 6px}
+small{font:12px Georgia,serif;letter-spacing:.08em}
+button,a{pointer-events:auto;cursor:pointer;border:1px solid #ffffff66;background:#222725ce;color:white;border-radius:30px;padding:12px 18px;font:inherit;text-decoration:none}
+button:hover,a:hover,button:active{background:#514939}
+#music{font-size:12px}
+footer{top:auto;bottom:0;align-items:center;flex-direction:column;gap:16px;padding:60px 10px max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111619bb)}
+#guide{font-size:13px;letter-spacing:.06em}
+#pad,.mobile{display:none}
+#pad button{touch-action:none;user-select:none;width:56px;height:56px;font-size:20px}
+dialog{width:min(420px,92vw);border:0;border-radius:6px;padding:28px;background:#faf7ef;color:#26231f;text-align:center}
+dialog::backdrop{background:#101413aa;backdrop-filter:blur(5px)}
+dialog img{max-width:100%;max-height:48vh}
+dialog p{line-height:1.8}
+dialog a{display:inline-block;background:#69552f}
+dialog a[hidden]{display:none}
+@media(pointer:coarse),(max-width:740px){
+#pad{display:flex;gap:12px}
+.mobile{display:inline}.desktop{display:none}
+header{display:block}#music{margin-top:12px;padding:8px 12px;font-size:11px}
+#guide{font-size:11px}footer{gap:9px}small{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div id="room"><div id="art"></div></div>
+<header>
+<div><h1>KIZUNA MUSEUM</h1><small>Art, Space &amp; Intelligence for Reconnection</small></div>
+<button id="music"><span>▶ 再生</span>　BGM（生成アンビエント／仮）</button>
+</header>
+<footer>
+<div id="guide"><span class="desktop">WASD / 矢印で移動　・　ドラッグで視点回転　・　作品をクリックで詳細</span><span class="mobile">ドラッグで視点回転　・　長押しで移動　・　作品をタップで詳細</span></div>
+<div id="pad"><button data-key="KeyA" aria-label="左移動">←</button><button data-key="KeyW" aria-label="前進">↑</button><button data-key="KeyD" aria-label="右移動">→</button></div>
+<small>Produced by KIZUNA</small>
+</footer>
+<dialog><img alt=""><p id="kind"></p><h2></h2><p id="description"></p>
+<a target="_blank" rel="noopener noreferrer">作品を開く ↗</a>
+<button onclick="this.closest('dialog').close()">閉じる</button></dialog>
+<script src="assets/three.min.js"></script>
+<script>
+'use strict';
+const EXHIBITS = [
+  {title:'IMAGE GENESIS 試作 A',image:'assets/art-01.jpg',description:'Nano Banana 3 直接生成の試験作（2026-12-10）。'},
+  {title:'IMAGE GENESIS 試作 B',image:'assets/art-02.jpg',description:'Nano Banana 2.1 直接生成の試験作（2026-12-10）。'},
+  {title:'IMAGE GENESIS 試作 C',image:'assets/art-03.jpg',description:'背景生成＋フォント合成の試験作（2026-12-10）。'},
+  {title:'NEST ONE 広告画',image:'assets/art-04.jpg',description:'Antigravity組み込み画像生成による広告画像（2026-12-12）。'},
+  ...[
+    ['△Matrix High','4CgUaYKu4lQ'],['解脱','yRLTUs3zbkI'],
+    ['Love is Gravity','c3tGq2oFQCo'],['Element','MYOZIdbHofE']
+  ].map(([title,id])=>({title,url:'https://www.youtube.com/watch?v='+id,description:'WalT･ransHumaN / アルバム DNA369 収録'}))
+];
+const $=selector=>document.querySelector(selector);
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(58,1,.03,40);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+$('#room').prepend(renderer.domElement);
+camera.position.set(0,1.62,.65);
+const half=4.7, height=3.8, panels=[];
+const cube=new THREE.BoxGeometry();
+function box(parent,x,y,z,w,h,d,color){
+  const material=new THREE.MeshBasicMaterial(color.isTexture?{map:color}:{color});
+  const mesh=new THREE.Mesh(cube,material);
+  mesh.scale.set(w,h,d);
+  mesh.position.set(x,y,z);
+  parent.add(mesh);
+  return mesh;
+}
+function canvas(w,h,paint){
+  const el=document.createElement('canvas');
+  el.width=w; el.height=h;
+  paint(el.getContext('2d'));
+  return el;
+}
+function texture(el){
+  const map=new THREE.CanvasTexture(el);
+  map.colorSpace=THREE.SRGBColorSpace;
+  map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  return map;
+}
+// Bake the pools of light and frame shadows into each wall.
+function wallFinish(slots){
+  return texture(canvas(1880,760,c=>{
+    const gradient=c.createLinearGradient(0,0,0,760);
+    ['#938d80','#ddd7c9','#c9c3b7','#948d80'].forEach((v,i)=>gradient.addColorStop(i/3,v));
+    c.fillStyle=gradient;c.fillRect(0,0,1880,760);
+    for(const [offset] of slots){
+      const x=940+offset*200;
+      c.save();c.translate(x,302);c.scale(1,1.54);
+      const light=c.createRadialGradient(0,0,0,0,0,306);
+      light.addColorStop(0,'#fffdf4');light.addColorStop(.52,'#fff6dca0');light.addColorStop(1,'#fff6dc00');
+      c.fillStyle=light;c.fillRect(-310,-310,620,620);c.restore();
+      c.shadowColor='#271907aa';c.shadowBlur=23;c.shadowOffsetY=15;
+      c.fillStyle='#554d40';c.fillRect(x-146,236,292,384);c.shadowColor='transparent';
+    }
+  }));
+}
+const floor=texture(canvas(512,512,c=>{
+  c.fillStyle='#aea395';c.fillRect(0,0,512,512);
+  for(let i=0;i<16000;i++){
+    c.fillStyle=i%2?'#ffffff0a':'#503f3010';
+    c.fillRect(Math.random()*512,Math.random()*512,Math.random()*60,2);
+  }
+  c.strokeStyle='#786f63';c.lineWidth=3;c.strokeRect(0,0,512,512);
+}));
+floor.wrapS=floor.wrapT=THREE.RepeatWrapping;floor.repeat.set(8,8);
+box(scene,0,-.05,0,9.4,.1,9.4,floor);
+box(scene,0,height+.05,0,9.4,.1,9.4,0xe2ded5);
+function cover(work,i){
+  return canvas(900,1200,c=>{
+    c.fillStyle=['#122934','#39332a','#41212d','#17322d'][i-4];c.fillRect(0,0,900,1200);
+    c.strokeStyle='#f3d69c99';c.lineWidth=2;
+    c.save();c.translate(450,465);
+    for(let j=0;j<48;j++){
+      c.rotate(Math.PI/48);c.beginPath();c.ellipse(0,0,300,65+(i-4)*40,0,0,Math.PI*2);c.stroke();
+    }
+    c.restore();c.textAlign='center';c.fillStyle='#ffebca';
+    c.font='32px Georgia';c.fillText('D N A  3 6 9',450,96);
+    c.font='76px Georgia,serif';c.fillText(work.title,450,955,814);
+    c.font='32px Georgia';c.fillText('WalT･ransHumaN',450,1090);
+  });
+}
+const layout=[[[-2.85,0],[0,1],[2.85,2]],[[-2,3],[2,4]],[[0,5]],[[-2,6],[2,7]]];
+layout.forEach((slots,side)=>{
+  const wall=new THREE.Group();
+  wall.rotation.y=-side*Math.PI/2;
+  wall.translateZ(-half);scene.add(wall);
+  box(wall,0,height/2,-.05,9.4,height,.1,wallFinish(slots));
+  box(wall,0,.055,.018,9.4,.11,.036,0x514a41);
+  box(wall,0,3.72,1.08,9.4,.05,.055,0x393632);
+  for(const [x,i] of slots){
+    const work=EXHIBITS[i];
+    box(wall,x,3.61,1.08,.13,.2,.18,0x2b2926).rotation.x=-.46;
+    box(wall,x,3.52,1.035,.11,.02,.15,0xfff6da).rotation.x=-.46;
+    const frame=box(wall,x,1.66,.05,1.5,1.96,.1,0x322b22);
+    box(wall,x,1.66,.102,1.445,1.905,.006,0xb79a66);
+    box(wall,x,1.66,.108,1.43,1.89,.006,0xfffbf1);
+    const label=canvas(640,148,c=>{
+      c.fillStyle='#faf7ef';c.fillRect(0,0,640,148);
+      c.fillStyle='#3b332b';c.font='bold 40px sans-serif';c.fillText('0'+(i+1)+'   /   '+(work.image?'画像':'音楽'),24,54);
+      c.font='38px sans-serif';c.fillText(work.title,24,115,590);
+    });
+    box(wall,x,.49,.016,.84,.194,.032,texture(label));
+    const el=work.image?new Image():cover(work,i);
+    if(work.image){el.src=work.image;el.alt=work.title}
+    el.style.width='900px';el.style.height='1200px';
+    $('#art').append(el);
+    const anchor=new THREE.Object3D();
+    anchor.position.set(x-.645,2.52,.113);wall.add(anchor);
+    anchor.scale.set(.001433333,-.001433333,1);
+    panels.push({frame,work,el,anchor});
+  }
+});
+scene.updateMatrixWorld();
+// Project DOM originals using the same camera, including on file://.
+const view=new THREE.Matrix4(), transform=new THREE.Matrix4();
+function draw(){
+  renderer.render(scene,camera);
+  view.makeScale(1,-1,1).multiply(camera.matrixWorldInverse);
+  for(const {el,anchor} of panels){
+    transform.multiplyMatrices(view,anchor.matrixWorld);
+    el.style.transform='translate(50vw,50vh) translateZ('+el.parentNode.style.perspective+') matrix3d('+transform.elements.join(',')+')';
+  }
+}
+function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.fov=camera.aspect<.75?68:58;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+  const distance=innerHeight*.5*camera.projectionMatrix.elements[5];
+  $('#art').style.perspective=distance+'px';
+  draw();
+}
+addEventListener('resize',resize);
+resize();
+const dialog=$('dialog'), keys=new Set(), ray=new THREE.Raycaster();
+function inspect(e){
+  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+  const hit=ray.intersectObjects(panels.map(p=>p.frame),false)[0];
+  if(!hit)return;
+  const {work}=panels.find(p=>p.frame===hit.object);
+  $('dialog img').hidden=!work.image;
+  if(work.image)$('dialog img').src=work.image;
+  $('#kind').textContent=work.image?'画像':'音楽';
+  $('h2').textContent=work.title;
+  $('#description').textContent=work.description;
+  $('dialog a').hidden=!work.url;
+  if(work.url)$('dialog a').href=work.url;
+  keys.clear();dialog.showModal();
+}
+let drag=null,yaw=0,pitch=0;
+const room=$('#room');
+room.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  room.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,moved:false};
+};
+room.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<6)return;
+  drag.moved=true;
+  yaw=drag.yaw-dx*.004;
+  pitch=THREE.MathUtils.clamp(drag.pitch-dy*.004,-1.35,1.35);
+  camera.rotation.set(pitch,yaw,0,'YXZ');
+};
+room.onpointerup=e=>{
+  if(drag?.id===e.pointerId&&!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)inspect(e);
+};
+room.onlostpointercapture=()=>drag=null;
+addEventListener('keydown',e=>{if(!dialog.open)keys.add(e.code)});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>{keys.clear();drag=null});
+document.querySelectorAll('#pad button').forEach(button=>{
+  button.oncontextmenu=e=>e.preventDefault();
+  button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);keys.add(button.dataset.key)};
+  button.onlostpointercapture=()=>keys.delete(button.dataset.key);
+});
+const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
+const velocity=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+let last=performance.now();
+function animate(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  velocity.set(pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft'),0,
+    pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp'));
+  velocity.normalize().applyAxisAngle(up,yaw);
+  camera.position.addScaledVector(velocity,dt*2.1).clampScalar(-half+.55,half-.55);
+  draw();requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+let audio;
+$('#music').onclick=async()=>{
+  if(audio){
+    const old=audio;audio=null;
+    old.master.gain.setTargetAtTime(0,old.currentTime,.06);
+    setTimeout(()=>old.close(),400);
+    $('#music span').textContent='▶ 再生';return;
+  }
+  const ctx=audio=new AudioContext();
+  ctx.resume();
+  const master=ctx.master=ctx.createGain();master.gain.value=.035;master.connect(ctx.destination);
+  const chords=[[48,55,62,64],[45,52,59,60],[41,48,55,57],[43,50,57,62]];
+  let start=ctx.currentTime,index=0;
+  function pad(){
+    if(audio!==ctx)return;
+    const gain=ctx.createGain();gain.connect(master);
+    gain.gain.setValueAtTime(0,start);
+    gain.gain.linearRampToValueAtTime(.7,start+3);
+    gain.gain.linearRampToValueAtTime(0,start+12);
+    for(const note of chords[index++%4]){
+      const osc=ctx.createOscillator();
+      osc.frequency.value=440*2**((note-69)/12);
+      osc.connect(gain);osc.start(start);osc.stop(start+12);
+    }
+    start+=8;
+    setTimeout(pad,Math.max(0,(start-ctx.currentTime-1)*1000));
+  }
+  pad();$('#music span').textContent='■ 停止';
+};
+</script>
+</body>
+</html>
