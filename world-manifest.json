@@ -574,6 +574,8 @@
       "auto_adaptive": "fps-driven DPR (1.0-1.75) and camera far / fog density steps",
       "low_detail_culling": "hides non-essential decorative instanced meshes only",
       "initial_compressed_target_mb": 5,
+      "total_asset_budget_mb": 200,
+      "initial_target_is_hard_gate": false,
       "target_is_absolute": false
     },
     "sound": {
@@ -631,11 +633,13 @@
     "secrets": null
   },
   "performance_budget": {
-    "constraint_source": "SPEC-II v2.0 design target (not a hosting platform limit)",
+    "constraint_source": "2026-12-13 update: total world asset budget 200MB provisional; former SPEC-II 5MB was a design target, not a hard gate; lazy-load initial transfer as needed; real platform limits still apply",
     "deferred_assets": [
       "assets/bamboo.js"
     ],
-    "initial_compressed_target_mb": 5
+    "initial_compressed_target_mb": 5,
+    "total_asset_budget_mb": 200,
+    "initial_target_is_hard_gate": false
   },
   "note": "Read-only WORLD ENGINE Ω 1.0 manifest for PLANET GENESIS phase 1. No personal data, no credentials, no payment or write API."
 }

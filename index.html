@@ -660,6 +660,9 @@
 <script src="./assets/three.min.js"></script>
 <script src="./assets/sculpture.js"></script>
 <script src="./assets/bench.js"></script>
+<script src="./assets/brass_vase_01.js"></script>
+<script src="./assets/modern_ceiling_lamp_01.js"></script>
+<script src="./assets/potted_plant_04.js"></script>
 <!-- bamboo.js is lazy-loaded after first frame (MUSEUM III) -->
 
 <script>
@@ -978,26 +981,28 @@
       { id: 'work-sky-garden-ring', entity_type: 'work', kind: 'sculpture', title: 'Sky Garden — Levitating Horizon Ring', creator: 'PLANET GENESIS PHASE 1', area: 'sky-garden', exhibit_id: 'sky-garden-ring', commerce: null }
     ],
     lights: {
-      hemi: { sky: 0xbcd8f5, ground: 0x7b6a56, intensity: 0.44 },
-      sun:  { color: 0xffe8c4, intensity: 1.08, pos: [45, 58, 42] },
-      fill: { color: 0x7ab0e8, intensity: 0.32, pos: [-40, 26, -34] },
+      hemi: { sky: 0xa2c6ee, ground: 0x5c4b3b, intensity: 0.34 },
+      sun:  { color: 0xffddb0, intensity: 1.12, pos: [45, 58, 42] },
+      fill: { color: 0x6292cf, intensity: 0.24, pos: [-40, 26, -34] },
       rooms: [
-        // 01 Origin Gate: warm indirect ceiling & portal illumination
-        { pos: [0, 5.1, 19], color: 0xffebd2, intensity: 1.05, distance: 20 },
-        { pos: [0, 4.7, 24.4], color: 0xffe2be, intensity: 0.65, distance: 14 },
-        // 02 DNA369 Hall: skylight key + warm perimeter indirect bounce
-        { pos: [0, 12.2, 0], color: 0xfff3de, intensity: 1.38, distance: 28 },
-        { pos: [0, 4.4, 5.8], color: 0xffe4c4, intensity: 0.52, distance: 15 },
-        { pos: [0, 4.4, -5.8], color: 0xffe4c4, intensity: 0.48, distance: 15 },
+        // 01 Origin Gate: warm golden indirect ceiling & portal illumination
+        { pos: [0, 5.1, 19], color: 0xffd9ad, intensity: 1.08, distance: 20 },
+        { pos: [0, 4.6, 24.2], color: 0xffcf99, intensity: 0.68, distance: 14 },
+        // 02 DNA369 Hall: morning skylight key + warm perimeter indirect bounce
+        { pos: [0, 12.2, 0], color: 0xffe8c6, intensity: 1.32, distance: 28 },
+        { pos: [0, 4.4, 5.8], color: 0xffd5a6, intensity: 0.56, distance: 15 },
+        { pos: [0, 4.4, -5.8], color: 0xffd5a6, intensity: 0.52, distance: 15 },
         // 03 Art Gallery: dual warm museum track lights
-        { pos: [-25.2, 5.0, 0], color: 0xffe8c8, intensity: 1.05, distance: 17 },
-        { pos: [-18.8, 5.0, 0], color: 0xffe8c8, intensity: 1.05, distance: 17 },
-        // 04 Sound of Life: dark moody cyan/violet acoustics
-        { pos: [22, 6.2, 0], color: 0x5ab8ff, intensity: 0.95, distance: 18 },
-        { pos: [27.2, 4.0, 0], color: 0x9b5de5, intensity: 0.62, distance: 14 },
-        // 05 Beyond Reality: dark cosmos + golden sculptural accent
-        { pos: [0, 8.6, -19.2], color: 0x8ea8ff, intensity: 1.05, distance: 20 },
-        { pos: [0, 4.8, -16.8], color: 0xffd584, intensity: 0.72, distance: 11 }
+        { pos: [-25.2, 5.0, 0], color: 0xffdab0, intensity: 1.02, distance: 17 },
+        { pos: [-18.8, 5.0, 0], color: 0xffdab0, intensity: 1.02, distance: 17 },
+        // 04 Sound of Life: dark mystical cyan/violet acoustics
+        { pos: [22, 6.2, 0], color: 0x3b9eff, intensity: 0.82, distance: 17 },
+        { pos: [27.2, 4.0, 0], color: 0x8b46e8, intensity: 0.68, distance: 14 },
+        { pos: [17.2, 3.8, 0], color: 0x2ec4e6, intensity: 0.38, distance: 12 },
+        // 05 Beyond Reality: dark mystical cosmos + golden sculptural accent
+        { pos: [0, 8.8, -19.2], color: 0x6e8cff, intensity: 0.88, distance: 19 },
+        { pos: [0, 4.8, -16.8], color: 0xffca6b, intensity: 0.86, distance: 11 },
+        { pos: [0, 3.6, -22.2], color: 0x7b4ce6, intensity: 0.48, distance: 12 }
       ]
     }
   };
@@ -1017,53 +1022,59 @@
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.88;
+  renderer.toneMappingExposure = 0.78;
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x5d94cf);
-  scene.fog = new THREE.FogExp2(0xd9cdb8, 0.0022);
+  scene.background = new THREE.Color(0x4b7fc0);
+  scene.fog = new THREE.FogExp2(0xd8c8b6, 0.0020);
 
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.12, 340);
   camera.rotation.order = 'YXZ';
 
-  // Build high-contrast procedural equirectangular PMREM environment so gold/silver/obsidian gleam
+  // Build high-contrast procedural equirectangular PMREM environment so gold/silver/glass/obsidian gleam
   function buildStudioEnvironment() {
     const c = document.createElement('canvas');
-    c.width = 256; c.height = 128;
+    c.width = 512; c.height = 256;
     const ctx = c.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0.0, '#0e2d66');
-    g.addColorStop(0.24, '#245aa8');
-    g.addColorStop(0.42, '#7db2e0');
-    g.addColorStop(0.50, '#ffe3be');
-    g.addColorStop(0.56, '#ffd29d');
-    g.addColorStop(0.68, '#7a6c5e');
-    g.addColorStop(1.0, '#23201e');
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.0,  '#06173d');
+    g.addColorStop(0.18, '#10357a');
+    g.addColorStop(0.36, '#3974be');
+    g.addColorStop(0.46, '#9fc4e6');
+    g.addColorStop(0.505,'#ffdba8');
+    g.addColorStop(0.55, '#f2be84');
+    g.addColorStop(0.64, '#7a6859');
+    g.addColorStop(0.80, '#2d2827');
+    g.addColorStop(1.0,  '#121114');
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 256, 128);
+    ctx.fillRect(0, 0, 512, 256);
 
-    // Crisp sun highlight & softbox reflection bands for metallic sheen
-    const sunGrad = ctx.createRadialGradient(180, 37, 2, 180, 37, 34);
-    sunGrad.addColorStop(0, 'rgba(255,254,242,1.0)');
-    sunGrad.addColorStop(0.32, 'rgba(255,234,190,0.82)');
-    sunGrad.addColorStop(1, 'rgba(255,220,165,0)');
+    // Crisp morning sun specular disc + golden corona for realistic glass & metallic reflections
+    const sunGrad = ctx.createRadialGradient(356, 80, 4, 356, 80, 72);
+    sunGrad.addColorStop(0.0,  'rgba(255,253,240,1.0)');
+    sunGrad.addColorStop(0.24, 'rgba(255,232,182,0.88)');
+    sunGrad.addColorStop(0.55, 'rgba(255,202,135,0.34)');
+    sunGrad.addColorStop(1.0,  'rgba(255,190,120,0)');
     ctx.fillStyle = sunGrad;
-    ctx.fillRect(140, 0, 80, 75);
+    ctx.fillRect(270, 0, 175, 165);
 
-    // Opposite warm skylight softbox for balanced metal specular contrast
-    const rimGrad = ctx.createRadialGradient(60, 44, 3, 60, 44, 30);
-    rimGrad.addColorStop(0, 'rgba(255,244,220,0.85)');
-    rimGrad.addColorStop(0.5, 'rgba(180,220,255,0.35)');
-    rimGrad.addColorStop(1, 'rgba(180,220,255,0)');
+    // Opposite cool-warm sky softbox for sculpted metallic shadow/highlight contrast
+    const rimGrad = ctx.createRadialGradient(118, 92, 6, 118, 92, 64);
+    rimGrad.addColorStop(0.0, 'rgba(240,246,255,0.78)');
+    rimGrad.addColorStop(0.45,'rgba(148,198,248,0.34)');
+    rimGrad.addColorStop(1.0, 'rgba(148,198,248,0)');
     ctx.fillStyle = rimGrad;
-    ctx.fillRect(25, 10, 70, 70);
+    ctx.fillRect(40, 20, 155, 145);
 
-    // Architectural light strip accents near horizon
-    ctx.fillStyle = 'rgba(255,248,230,0.65)';
-    ctx.fillRect(12, 59, 48, 4);
-    ctx.fillRect(102, 57, 55, 5);
-    ctx.fillRect(205, 60, 38, 4);
+    // Horizon morning cloud highlights for crisp window reflections
+    ctx.fillStyle = 'rgba(255,244,224,0.62)';
+    ctx.fillRect(24, 118, 96, 8);
+    ctx.fillRect(198, 114, 116, 9);
+    ctx.fillRect(398, 120, 84, 7);
+    ctx.fillStyle = 'rgba(255,228,186,0.36)';
+    ctx.fillRect(72, 128, 130, 5);
+    ctx.fillRect(310, 126, 110, 6);
 
     const envTex = new THREE.CanvasTexture(c);
     envTex.mapping = THREE.EquirectangularReflectionMapping;
@@ -1087,11 +1098,11 @@
   const maxAniso = Math.min(4, (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? renderer.capabilities.getMaxAnisotropy() : 1);
 
   const CC0_URLS = {
-    marble: './assets/tex-marble_01.jpg',
-    wood:   './assets/tex-wood_floor.jpg',
-    stone:  './assets/tex-japanese_stone_wall.jpg',
-    grass:  './assets/tex-grass_ground.jpg',
-    rock:   './assets/tex-aerial_rocks_02.jpg'
+    marble: './assets/tex-marble_01-diff.jpg',
+    wood:   './assets/tex-wood_floor-diff.jpg',
+    stone:  './assets/tex-japanese_stone_wall-diff.jpg',
+    grass:  './assets/tex-grass_ground-diff.jpg',
+    rock:   './assets/tex-aerial_rocks_02-diff.jpg'
   };
   const cc0Cache = Object.create(null);
 
@@ -1136,6 +1147,17 @@
         material.bumpMap = btex;
         material.bumpScale = o.bumpScale;
       }
+      const norUrl = url.replace('-diff.jpg', '-nor.jpg');
+      textureLoader.load(norUrl, function (ntex) {
+        ntex.wrapS = THREE.RepeatWrapping;
+        ntex.wrapT = THREE.RepeatWrapping;
+        ntex.repeat.set(rx, ry);
+        if (o.rotation) { ntex.center.set(0.5, 0.5); ntex.rotation = o.rotation; }
+        ntex.anisotropy = maxAniso;
+        material.normalMap = ntex;
+        material.normalScale = new THREE.Vector2(0.7, 0.7);
+        material.needsUpdate = true;
+      }, undefined, function () {});
       material.needsUpdate = true;
     }
 
@@ -1207,35 +1229,48 @@
 
   function makeWaterSurfaceTex() {
     const c = document.createElement('canvas');
-    c.width = 256; c.height = 256;
+    c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
-    const bg = ctx.createLinearGradient(0, 0, 256, 256);
-    bg.addColorStop(0, '#1c7ea6');
-    bg.addColorStop(0.5, '#299bc2');
-    bg.addColorStop(1, '#1a759c');
+    const bg = ctx.createLinearGradient(0, 0, 512, 512);
+    bg.addColorStop(0, '#125f86');
+    bg.addColorStop(0.45, '#1e85ad');
+    bg.addColorStop(0.75, '#2597be');
+    bg.addColorStop(1, '#146287');
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(0, 0, 512, 512);
 
-    // Subtle organic caustic wave ribbons
-    ctx.strokeStyle = 'rgba(205, 248, 255, 0.24)';
-    ctx.lineWidth = 2.2;
-    for (let j = 0; j < 14; j++) {
-      const y0 = (j / 14) * 256;
+    // Interlocking luminous morning caustic ribbons
+    ctx.strokeStyle = 'rgba(215, 250, 255, 0.28)';
+    ctx.lineWidth = 2.4;
+    for (let j = 0; j < 20; j++) {
+      const y0 = (j / 20) * 512;
       ctx.beginPath();
-      for (let x = 0; x <= 256; x += 16) {
-        const y = (y0 + Math.sin((x / 256) * Math.PI * 4 + j * 1.1) * 9) % 256;
+      for (let x = 0; x <= 512; x += 16) {
+        const y = (y0 + Math.sin((x / 512) * Math.PI * 4 + j * 1.15) * 14 + Math.cos((x / 512) * Math.PI * 8 - j * 0.7) * 5) % 512;
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
-    for (let i = 0; i < 42; i++) {
-      const x = (i * 61 + 19) % 256;
-      const y = (i * 97 + 13) % 256;
-      const r = 6 + (i % 5) * 4;
+    ctx.strokeStyle = 'rgba(255, 245, 215, 0.16)';
+    ctx.lineWidth = 1.6;
+    for (let j = 0; j < 14; j++) {
+      const x0 = (j / 14) * 512;
+      ctx.beginPath();
+      for (let y = 0; y <= 512; y += 16) {
+        const x = (x0 + Math.sin((y / 512) * Math.PI * 6 + j * 1.4) * 11) % 512;
+        if (y === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    for (let i = 0; i < 64; i++) {
+      const x = (i * 89 + 31) % 512;
+      const y = (i * 137 + 19) % 512;
+      const r = 8 + (i % 6) * 5;
       const rg = ctx.createRadialGradient(x, y, 1, x, y, r);
-      rg.addColorStop(0, 'rgba(235, 252, 255, 0.34)');
-      rg.addColorStop(1, 'rgba(235, 252, 255, 0)');
+      rg.addColorStop(0, i % 4 === 0 ? 'rgba(255, 248, 224, 0.42)' : 'rgba(225, 252, 255, 0.34)');
+      rg.addColorStop(1, 'rgba(225, 252, 255, 0)');
       ctx.fillStyle = rg;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     }
@@ -1243,6 +1278,99 @@
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(3, 3);
+    if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeWaterBumpTex() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 46; i++) {
+      const x = (i * 67 + 17) % 256;
+      const y = (i * 103 + 29) % 256;
+      const r = 14 + (i % 5) * 9;
+      const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+      g.addColorStop(0, i % 2 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(40,40,40,0.42)');
+      g.addColorStop(0.65, i % 2 === 0 ? 'rgba(180,180,180,0.18)' : 'rgba(95,95,95,0.16)');
+      g.addColorStop(1, 'rgba(128,128,128,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(4, 4);
+    return t;
+  }
+
+  function makeFloorSheenTex(innerCol, midCol) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(128, 128, 6, 128, 128, 124);
+    g.addColorStop(0.0, innerCol);
+    g.addColorStop(0.45, midCol);
+    g.addColorStop(1.0, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeParticleGlowTex() {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
+    g.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+    g.addColorStop(0.30, 'rgba(255,248,225,0.72)');
+    g.addColorStop(0.68, 'rgba(255,236,190,0.18)');
+    g.addColorStop(1.0, 'rgba(255,230,180,0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeStarFlareTex() {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(32, 32, 0.5, 32, 32, 28);
+    g.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+    g.addColorStop(0.22, 'rgba(220,242,255,0.78)');
+    g.addColorStop(0.60, 'rgba(160,210,255,0.16)');
+    g.addColorStop(1.0, 'rgba(140,190,255,0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    // Crisp 4-point star cross
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath();
+    ctx.moveTo(32, 4); ctx.lineTo(34, 30); ctx.lineTo(60, 32); ctx.lineTo(34, 34);
+    ctx.lineTo(32, 60); ctx.lineTo(30, 34); ctx.lineTo(4, 32); ctx.lineTo(30, 30);
+    ctx.closePath();
+    ctx.fill();
+    const t = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeSprayPuffTex() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+    g.addColorStop(0.0, 'rgba(248, 253, 255, 0.80)');
+    g.addColorStop(0.45, 'rgba(222, 245, 255, 0.36)');
+    g.addColorStop(1.0, 'rgba(205, 238, 255, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
     if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
@@ -1342,35 +1470,72 @@
 
   function makeCaptionPlaqueTex(indexLabel, title, artist, footer, dark) {
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 192;
+    c.width = 768; c.height = 288;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = dark ? '#101524' : '#f8f4ec';
-    ctx.fillRect(0, 0, 512, 192);
-    ctx.strokeStyle = dark ? '#e5b94f' : '#b89140';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(8, 8, 496, 176);
-    ctx.strokeStyle = dark ? 'rgba(229,185,79,0.35)' : 'rgba(184,145,64,0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(16, 16, 480, 160);
 
+    // Subtle luxury brushed-obsidian or warm archival linen-ivory background gradient
+    const bg = ctx.createLinearGradient(0, 0, 768, 288);
+    if (dark) {
+      bg.addColorStop(0.0, '#12192b');
+      bg.addColorStop(0.5, '#0c1120');
+      bg.addColorStop(1.0, '#151c30');
+    } else {
+      bg.addColorStop(0.0, '#faf6ee');
+      bg.addColorStop(0.5, '#f4ede0');
+      bg.addColorStop(1.0, '#efe5d4');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 768, 288);
+
+    // Subtle brushed horizontal texture lines for tactile museum plaque sheen
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.025)' : 'rgba(120,96,60,0.03)';
+    for (let y = 0; y < 288; y += 4) {
+      ctx.fillRect(0, y, 768, 1);
+    }
+
+    // Outer & inner hairline gold borders + corner museum filigree accents
+    const goldMain = dark ? '#ecc258' : '#b48a34';
+    const goldSoft = dark ? 'rgba(236,194,88,0.38)' : 'rgba(180,138,52,0.38)';
+    ctx.strokeStyle = goldMain;
+    ctx.lineWidth = 7;
+    ctx.strokeRect(10, 10, 748, 268);
+    ctx.strokeStyle = goldSoft;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(22, 22, 724, 244);
+
+    // Corner gold diamond rivets
+    ctx.fillStyle = goldMain;
+    for (const [cx, cy] of [[32, 32], [736, 32], [32, 256], [736, 256]]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Index badge label + crisp gold divider rule
     ctx.textAlign = 'left';
-    ctx.fillStyle = dark ? '#e8c468' : '#8c6923';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.fillText(indexLabel, 30, 48);
+    ctx.fillStyle = dark ? '#f0cb6e' : '#8a651c';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(indexLabel, 46, 68);
 
-    ctx.fillStyle = dark ? '#ffffff' : '#1b2430';
-    ctx.font = 'bold 31px sans-serif';
+    ctx.fillStyle = goldSoft;
+    ctx.fillRect(46, 82, 676, 2);
+
+    // Title
+    ctx.fillStyle = dark ? '#ffffff' : '#18212c';
+    ctx.font = 'bold 44px sans-serif';
     const maxLen = 28;
     const dispTitle = title.length > maxLen ? title.slice(0, maxLen - 1) + '…' : title;
-    ctx.fillText(dispTitle, 30, 96);
+    ctx.fillText(dispTitle, 46, 144);
 
-    ctx.fillStyle = dark ? '#9ec8eb' : '#4e5d70';
-    ctx.font = '600 21px sans-serif';
-    ctx.fillText(artist, 30, 132);
+    // Artist / subtitle
+    ctx.fillStyle = dark ? '#9ecbf0' : '#4a5a6e';
+    ctx.font = '600 28px sans-serif';
+    ctx.fillText(artist, 46, 194);
 
-    ctx.fillStyle = dark ? 'rgba(255,232,168,0.86)' : '#7a6234';
-    ctx.font = '600 17px sans-serif';
-    ctx.fillText(footer || '▶ CLICK / TAP FOR DETAILS', 30, 162);
+    // Interactive footer cue
+    ctx.fillStyle = dark ? 'rgba(255,232,168,0.92)' : '#765b28';
+    ctx.font = '600 22px sans-serif';
+    ctx.fillText(footer || '▶ CLICK / TAP FOR DETAILS', 46, 242);
 
     const t = new THREE.CanvasTexture(c);
     if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
@@ -1770,78 +1935,86 @@
   /* ============================================================================
    * 5. SHARED MATERIALS, ARCHITECTURAL HELPERS & COLLISION REGISTRY
    * ============================================================================ */
-  const wallGradientTex = makeVerticalGradientTex('#efeae0', '#f7f4ee', '#dfd8cc', 16, 128);
-  const darkWallTex = makeVerticalGradientTex('#141a2b', '#0c101d', '#06080f', 16, 128);
+  const wallGradientTex = makeVerticalGradientTex('#eae2d5', '#f3eee5', '#d5ccbe', 16, 128);
+  const darkWallTex = makeVerticalGradientTex('#121829', '#090d19', '#04060d', 16, 128);
   const shadowDiscTex = makeShadowDiscTex();
   const waterfallTex = makeWaterfallTex(false);
   const waterfallFoamTex = makeWaterfallTex(true);
   const waterfallAlphaMask = makeWaterfallAlphaMask();
   const waterSurfaceTex = makeWaterSurfaceTex();
+  const waterBumpTex = makeWaterBumpTex();
+  const particleGlowTex = makeParticleGlowTex();
+  const starFlareTex = makeStarFlareTex();
+  const sprayPuffTex = makeSprayPuffTex();
+  const warmFloorSheenTex = makeFloorSheenTex('rgba(255, 236, 198, 0.34)', 'rgba(255, 224, 174, 0.12)');
+  const coolFloorSheenTex = makeFloorSheenTex('rgba(130, 218, 255, 0.30)', 'rgba(138, 92, 238, 0.12)');
+  const goldFloorSheenTex = makeFloorSheenTex('rgba(255, 214, 118, 0.38)', 'rgba(130, 152, 255, 0.12)');
 
   const MATS = {
     whiteWall: new THREE.MeshStandardMaterial({
-      color: 0xffffff, map: wallGradientTex, roughness: 0.72, metalness: 0.03, envMapIntensity: 0.30
+      color: 0xffffff, map: wallGradientTex, roughness: 0.74, metalness: 0.03, envMapIntensity: 0.28
     }),
     whiteRoof: new THREE.MeshStandardMaterial({
-      color: 0xf4efe7, roughness: 0.56, metalness: 0.04, envMapIntensity: 0.34
+      color: 0xf1ebe2, roughness: 0.54, metalness: 0.05, envMapIntensity: 0.42
     }),
     ceilingWarm: new THREE.MeshStandardMaterial({
-      color: 0xe9e1d4, roughness: 0.68, metalness: 0.03, envMapIntensity: 0.28, side: THREE.DoubleSide
+      color: 0xe6dccd, roughness: 0.68, metalness: 0.03, envMapIntensity: 0.28, side: THREE.DoubleSide
     }),
     whiteFloor: makeTiledMat('marble', 4, 4, {
-      fallbackColor: 0xd9d1c2, tint: 0xf8f3eb, roughness: 0.34, metalness: 0.08, envMapIntensity: 0.65, bumpScale: 0.014
+      fallbackColor: 0xd9d1c2, tint: 0xf5efe6, roughness: 0.24, metalness: 0.12, envMapIntensity: 0.95, bumpScale: 0.012
     }),
     marbleTrim: new THREE.MeshStandardMaterial({
-      color: 0xeae3d5, roughness: 0.36, metalness: 0.08, envMapIntensity: 0.55
+      color: 0xe8e0d1, roughness: 0.34, metalness: 0.09, envMapIntensity: 0.62
     }),
     wainscotLight: new THREE.MeshStandardMaterial({
-      color: 0xdcd3c3, roughness: 0.58, metalness: 0.05, envMapIntensity: 0.35
+      color: 0xd8cebc, roughness: 0.56, metalness: 0.06, envMapIntensity: 0.38
     }),
     bronzeTrim: new THREE.MeshStandardMaterial({
-      color: 0x3b322a, roughness: 0.30, metalness: 0.72, envMapIntensity: 1.15
+      color: 0x3b3127, roughness: 0.26, metalness: 0.78, envMapIntensity: 1.35
     }),
     darkMetal: new THREE.MeshStandardMaterial({
-      color: 0x1b2130, roughness: 0.28, metalness: 0.78, envMapIntensity: 1.1
+      color: 0x181e2c, roughness: 0.24, metalness: 0.82, envMapIntensity: 1.30
     }),
     warmBeam: new THREE.MeshStandardMaterial({
-      color: 0xc8baa4, roughness: 0.62, metalness: 0.06, envMapIntensity: 0.32
+      color: 0xc2b29a, roughness: 0.60, metalness: 0.06, envMapIntensity: 0.34
     }),
     coveLight: new THREE.MeshBasicMaterial({
-      color: 0xffe6bd
+      color: 0xffe2b0
     }),
     stoneBase: makeTiledMat('stone', 4, 1.2, {
-      fallbackColor: 0x808385, tint: 0xe6e4de, roughness: 0.86, metalness: 0.04, envMapIntensity: 0.28, bumpScale: 0.035
+      fallbackColor: 0x808385, tint: 0xe2dfd8, roughness: 0.86, metalness: 0.04, envMapIntensity: 0.28, bumpScale: 0.038
     }),
     glass: new THREE.MeshStandardMaterial({
-      color: 0xbce3f7, transparent: true, opacity: 0.22,
-      roughness: 0.06, metalness: 0.24, envMapIntensity: 1.0, depthWrite: false, side: THREE.DoubleSide
+      color: 0xaad8f5, transparent: true, opacity: 0.28,
+      roughness: 0.04, metalness: 0.38, envMapIntensity: 2.25, depthWrite: false, side: THREE.DoubleSide
     }),
     water: new THREE.MeshStandardMaterial({
-      color: 0x72cde8, map: waterSurfaceTex,
-      emissive: 0x0b4c6b, emissiveIntensity: 0.28,
-      roughness: 0.12, metalness: 0.42, envMapIntensity: 1.15,
-      transparent: true, opacity: 0.88
+      color: 0x62c5e4, map: waterSurfaceTex,
+      bumpMap: waterBumpTex, bumpScale: 0.032,
+      emissive: 0x0a4868, emissiveIntensity: 0.24,
+      roughness: 0.05, metalness: 0.58, envMapIntensity: 2.15,
+      transparent: true, opacity: 0.90
     }),
     darkWall: new THREE.MeshStandardMaterial({
-      color: 0xffffff, map: darkWallTex, roughness: 0.74, metalness: 0.14, envMapIntensity: 0.22
+      color: 0xffffff, map: darkWallTex, roughness: 0.76, metalness: 0.16, envMapIntensity: 0.20
     }),
     darkFloor: new THREE.MeshStandardMaterial({
-      color: 0x0d1220, roughness: 0.28, metalness: 0.44, envMapIntensity: 0.65
+      color: 0x0b101d, roughness: 0.16, metalness: 0.62, envMapIntensity: 1.15
     }),
     obsidianFloor: new THREE.MeshStandardMaterial({
       color: 0xffffff, map: makeObsidianFloorTex(),
-      roughness: 0.12, metalness: 0.78, envMapIntensity: 1.35
+      roughness: 0.09, metalness: 0.86, envMapIntensity: 1.65
     }),
     cosmosWall: new THREE.MeshStandardMaterial({
-      color: 0x090c1a, roughness: 0.66, metalness: 0.24, envMapIntensity: 0.22
+      color: 0x080b18, roughness: 0.68, metalness: 0.24, envMapIntensity: 0.20
     }),
     goldAccent: new THREE.MeshStandardMaterial({
-      color: 0xf0c24b, metalness: 0.94, roughness: 0.16,
-      emissive: 0x3d2400, emissiveIntensity: 0.18, envMapIntensity: 1.85
+      color: 0xf2c64d, metalness: 0.95, roughness: 0.14,
+      emissive: 0x422600, emissiveIntensity: 0.20, envMapIntensity: 2.05
     }),
     silverAccent: new THREE.MeshStandardMaterial({
-      color: 0xe6edf5, metalness: 0.92, roughness: 0.15,
-      emissive: 0x101824, emissiveIntensity: 0.10, envMapIntensity: 1.8
+      color: 0xe6edf5, metalness: 0.92, roughness: 0.14,
+      emissive: 0x101824, emissiveIntensity: 0.10, envMapIntensity: 1.90
     }),
     shadowDisc: new THREE.MeshBasicMaterial({
       map: shadowDiscTex, transparent: true, depthWrite: false, opacity: 0.84
@@ -1879,6 +2052,12 @@
   safeLoadTexture('./assets/bench.jpg', OBJ_MATS.bench);
   safeLoadTexture('./assets/bamboo-culm.jpg', OBJ_MATS.bamboo_culm);
   safeLoadTexture('./assets/bamboo-leaf.png', OBJ_MATS.bamboo_leaf);
+  OBJ_MATS.brass_vase_01 = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.2 });
+  OBJ_MATS.modern_ceiling_lamp_01 = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.4, roughness: 0.4, emissive: 0xffe9c4, emissiveIntensity: 0.35, envMapIntensity: 0.8 });
+  OBJ_MATS.potted_plant_04 = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, envMapIntensity: 0.3 });
+  safeLoadTexture('./assets/brass_vase_01.jpg', OBJ_MATS.brass_vase_01);
+  safeLoadTexture('./assets/modern_ceiling_lamp_01.jpg', OBJ_MATS.modern_ceiling_lamp_01);
+  safeLoadTexture('./assets/potted_plant_04.jpg', OBJ_MATS.potted_plant_04);
 
   // Collision registry (built in lockstep with geometry)
   const aabbColliders = [];   // { minX, maxX, minZ, maxZ }
@@ -1888,19 +2067,29 @@
   const animState = {
     waterfalls: [],
     waterfallMists: [],
+    waterfallSprays: [],
     waterSurfaceTex: waterSurfaceTex,
+    waterBumpTex: waterBumpTex,
+    sunCorona: null,
     cloudSeaDisc: null,
+    cloudSeaDiscs: [],
     clouds: null,
+    cloudLayers: [],
     cloudData: [],
     dnaSculpture: null,
     dnaRipples: [],
+    dnaAuraRings: [],
     gateWaterRings: [],
+    skyWaterRings: [],
     soundBars: null,
     soundBarCount: 0,
     soundBarBase: [],
     floatingKnots: [],
     planetGroup: null,
     starPoints: null,
+    starTwinkleData: null,
+    heroStarPoints: null,
+    particleFields: [],
     bgmActive: false
   };
 
@@ -1956,45 +2145,71 @@
     }
   }
 
-  // Architectural doorway portal reveal with thickened jambs & crisp golden trim
+  // Architectural doorway portal reveal with double-stepped jambs, floor threshold & crisp golden trim
   function addPortalFrame(x, z, axis, openingW, openingH, depth, isDark) {
     const bodyMat = isDark ? MATS.darkMetal : MATS.marbleTrim;
-    const jambT = 0.24;
-    const trimT = 0.065;
+    const jambT = 0.26;
+    const trimT = 0.075;
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     if (axis === 'ew') g.rotation.y = Math.PI / 2;
 
     // Left & right thick jambs sitting just outside openingW
     for (const s of [-1, 1]) {
-      const jamb = new THREE.Mesh(new THREE.BoxGeometry(jambT, openingH + 0.18, depth), bodyMat);
-      jamb.position.set(s * (openingW * 0.5 + jambT * 0.5 - 0.04), (openingH + 0.18) * 0.5, 0);
+      const jamb = new THREE.Mesh(new THREE.BoxGeometry(jambT, openingH + 0.22, depth), bodyMat);
+      jamb.position.set(s * (openingW * 0.5 + jambT * 0.5 - 0.04), (openingH + 0.22) * 0.5, 0);
       g.add(jamb);
-      // Base plinth block on jamb
-      const jb = new THREE.Mesh(new THREE.BoxGeometry(jambT + 0.08, 0.34, depth + 0.08), isDark ? MATS.darkMetal : MATS.bronzeTrim);
-      jb.position.set(s * (openingW * 0.5 + jambT * 0.5 - 0.04), 0.17, 0);
+      // Base plinth block on jamb with gold collar
+      const jb = new THREE.Mesh(new THREE.BoxGeometry(jambT + 0.10, 0.36, depth + 0.10), isDark ? MATS.darkMetal : MATS.bronzeTrim);
+      jb.position.set(s * (openingW * 0.5 + jambT * 0.5 - 0.04), 0.18, 0);
       g.add(jb);
-      // Gold vertical inner reveal strips (front & back edges)
+      const jCollar = new THREE.Mesh(new THREE.BoxGeometry(jambT + 0.12, 0.04, depth + 0.12), MATS.goldAccent);
+      jCollar.position.set(s * (openingW * 0.5 + jambT * 0.5 - 0.04), 0.38, 0);
+      g.add(jCollar);
+      // Double gold vertical inner & outer reveal strips (front & back edges)
       for (const f of [-1, 1]) {
-        const gt = new THREE.Mesh(new THREE.BoxGeometry(trimT, openingH + 0.06, trimT), MATS.goldAccent);
-        gt.position.set(s * (openingW * 0.5 - 0.01), openingH * 0.5, f * (depth * 0.5 + 0.01));
+        const gt = new THREE.Mesh(new THREE.BoxGeometry(trimT, openingH + 0.08, trimT), MATS.goldAccent);
+        gt.position.set(s * (openingW * 0.5 - 0.01), openingH * 0.5, f * (depth * 0.5 + 0.015));
         g.add(gt);
+        const gtOuter = new THREE.Mesh(new THREE.BoxGeometry(0.04, openingH + 0.22, 0.04), MATS.goldAccent);
+        gtOuter.position.set(s * (openingW * 0.5 + jambT - 0.04), (openingH + 0.22) * 0.5, f * (depth * 0.5 + 0.01));
+        g.add(gtOuter);
       }
+      // Center reveal vertical gold inlay
+      const gMid = new THREE.Mesh(new THREE.BoxGeometry(0.03, openingH - 0.04, 0.05), MATS.goldAccent);
+      gMid.position.set(s * (openingW * 0.5 - 0.03), openingH * 0.5, 0);
+      g.add(gMid);
     }
-    // Thick lintel soffit header
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(openingW + jambT * 2 + 0.16, 0.30, depth + 0.10), bodyMat);
-    lintel.position.set(0, openingH + 0.15, 0);
+    // Thick lintel soffit header + stepped cornice crown + golden keystone
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(openingW + jambT * 2 + 0.20, 0.34, depth + 0.12), bodyMat);
+    lintel.position.set(0, openingH + 0.17, 0);
     g.add(lintel);
-    // Gold lintel trim strips (front & back)
+    const crown = new THREE.Mesh(new THREE.BoxGeometry(openingW + jambT * 2 + 0.34, 0.09, depth + 0.22), isDark ? MATS.darkMetal : MATS.bronzeTrim);
+    crown.position.set(0, openingH + 0.38, 0);
+    g.add(crown);
+    const crownGold = new THREE.Mesh(new THREE.BoxGeometry(openingW + jambT * 2 + 0.36, 0.045, depth + 0.24), MATS.goldAccent);
+    crownGold.position.set(0, openingH + 0.44, 0);
+    g.add(crownGold);
+    // Gold lintel trim strips (front & back) + soffit gold band + keystone
     for (const f of [-1, 1]) {
-      const gl = new THREE.Mesh(new THREE.BoxGeometry(openingW + 0.14, trimT, trimT), MATS.goldAccent);
+      const gl = new THREE.Mesh(new THREE.BoxGeometry(openingW + 0.22, trimT, trimT), MATS.goldAccent);
       gl.position.set(0, openingH + 0.01, f * (depth * 0.5 + 0.02));
       g.add(gl);
+      const ks = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.36, 0.09), MATS.goldAccent);
+      ks.position.set(0, openingH + 0.17, f * (depth * 0.5 + 0.05));
+      g.add(ks);
     }
+    const soffitGold = new THREE.Mesh(new THREE.BoxGeometry(openingW - 0.04, 0.03, 0.06), MATS.goldAccent);
+    soffitGold.position.set(0, openingH - 0.01, 0);
+    g.add(soffitGold);
+    // Flush golden floor threshold inlay bar
+    const thresh = new THREE.Mesh(new THREE.BoxGeometry(openingW - 0.06, 0.014, 0.12), MATS.goldAccent);
+    thresh.position.set(0, 0.066, 0);
+    g.add(thresh);
     scene.add(g);
   }
 
-  // Architectural window mullions + transom + sill + header
+  // Architectural window mullions + transom + sill + header + fine gold glazing beads
   function addWindowMullions(x, z, len, yBot, yTop, axis, bays, isDark) {
     const frameMat = isDark ? MATS.darkMetal : MATS.bronzeTrim;
     const sillMat = isDark ? MATS.darkMetal : MATS.marbleTrim;
@@ -2002,79 +2217,186 @@
     g.position.set(x, 0, z);
     if (axis === 'z') g.rotation.y = Math.PI / 2;
 
-    // Sill & Header
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(len + 0.12, 0.14, 0.56), sillMat);
+    // Sill & Header with gold edge trim
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(len + 0.14, 0.14, 0.58), sillMat);
     sill.position.set(0, yBot, 0);
     g.add(sill);
-    const sillGold = new THREE.Mesh(new THREE.BoxGeometry(len, 0.03, 0.59), MATS.goldAccent);
-    sillGold.position.set(0, yBot + 0.075, 0);
+    const sillGold = new THREE.Mesh(new THREE.BoxGeometry(len + 0.04, 0.035, 0.62), MATS.goldAccent);
+    sillGold.position.set(0, yBot + 0.08, 0);
     g.add(sillGold);
 
-    const head = new THREE.Mesh(new THREE.BoxGeometry(len + 0.12, 0.14, 0.54), frameMat);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(len + 0.14, 0.16, 0.56), frameMat);
     head.position.set(0, yTop, 0);
     g.add(head);
+    const headGold = new THREE.Mesh(new THREE.BoxGeometry(len + 0.06, 0.038, 0.60), MATS.goldAccent);
+    headGold.position.set(0, yTop - 0.09, 0);
+    g.add(headGold);
 
-    // Horizontal transom bar
+    // Horizontal transom bar + gold accent bead
     const transomY = yBot + (yTop - yBot) * 0.76;
-    const transom = new THREE.Mesh(new THREE.BoxGeometry(len, 0.09, 0.18), frameMat);
+    const transom = new THREE.Mesh(new THREE.BoxGeometry(len, 0.09, 0.20), frameMat);
     transom.position.set(0, transomY, 0);
     g.add(transom);
+    const transomGold = new THREE.Mesh(new THREE.BoxGeometry(len, 0.026, 0.23), MATS.goldAccent);
+    transomGold.position.set(0, transomY, 0);
+    g.add(transomGold);
 
-    // Vertical mullions
+    // Secondary slender lower rail for architectural rhythm
+    const lowRailY = yBot + (yTop - yBot) * 0.16;
+    const lowRail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.045, 0.12), frameMat);
+    lowRail.position.set(0, lowRailY, 0);
+    g.add(lowRail);
+
+    // Vertical mullions with gold inner pinstripe
     const h = yTop - yBot;
     const midY = (yBot + yTop) * 0.5;
     for (let i = 0; i <= bays; i++) {
       const px = -len * 0.5 + (len * i) / bays;
       const isEnd = i === 0 || i === bays;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(isEnd ? 0.16 : 0.10, h, isEnd ? 0.28 : 0.20), frameMat);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(isEnd ? 0.18 : 0.11, h, isEnd ? 0.30 : 0.22), frameMat);
       m.position.set(px, midY, 0);
       g.add(m);
+      const mg = new THREE.Mesh(new THREE.BoxGeometry(isEnd ? 0.045 : 0.026, h - 0.04, isEnd ? 0.33 : 0.25), MATS.goldAccent);
+      mg.position.set(px, midY, 0);
+      g.add(mg);
     }
     scene.add(g);
   }
 
-  // Readable angled museum pedestal caption stand
+  // Architectural wall ribs / acoustic vertical flutes & decorative lattice screens
+  function addWallRibs(x, z, len, yBot, yTop, axis, facingSign, count, opts) {
+    const o = opts || {};
+    const h = yTop - yBot;
+    const midY = (yBot + yTop) * 0.5;
+    const ribW = o.ribW || 0.075;
+    const ribD = o.ribD || 0.08;
+    const off = facingSign * (o.offset !== undefined ? o.offset : 0.24);
+    const mat = o.mat || MATS.warmBeam;
+    const geo = axis === 'x'
+      ? new THREE.BoxGeometry(ribW, h, ribD)
+      : new THREE.BoxGeometry(ribD, h, ribW);
+    const inst = new THREE.InstancedMesh(geo, mat, count);
+    const d = new THREE.Object3D();
+    for (let i = 0; i < count; i++) {
+      const u = count > 1 ? (i / (count - 1) - 0.5) : 0;
+      if (axis === 'x') d.position.set(x + u * len, midY, z + off);
+      else d.position.set(x + off, midY, z + u * len);
+      d.updateMatrix();
+      inst.setMatrixAt(i, d.matrix);
+    }
+    inst.instanceMatrix.needsUpdate = true;
+    scene.add(inst);
+
+    // Optional horizontal cross-bars to form a crisp architectural lattice grid
+    if (o.latticeRows && o.latticeRows > 0) {
+      const barGeo = axis === 'x'
+        ? new THREE.BoxGeometry(len + ribW, o.barH || 0.045, ribD * 0.78)
+        : new THREE.BoxGeometry(ribD * 0.78, o.barH || 0.045, len + ribW);
+      const barMat = o.barMat || MATS.goldAccent;
+      for (let r = 0; r < o.latticeRows; r++) {
+        const v = (r + 1) / (o.latticeRows + 1);
+        const bm = new THREE.Mesh(barGeo, barMat);
+        if (axis === 'x') bm.position.set(x, yBot + h * v, z + off);
+        else bm.position.set(x + off, yBot + h * v, z);
+        scene.add(bm);
+      }
+    }
+    return inst;
+  }
+
+  // Pseudo-reflective specular sheen plane on polished marble/wood/obsidian floors
+  function addFloorSheen(x, y, z, w, d, tex, opacity, rotY) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, d),
+      new THREE.MeshBasicMaterial({
+        map: tex, transparent: true, opacity: opacity,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    m.rotation.x = -Math.PI / 2;
+    if (rotY) m.rotation.z = rotY;
+    m.position.set(x, y, z);
+    scene.add(m);
+    return m;
+  }
+
+  // Luxury angled museum pedestal caption stand with gold bezel, reading bar & glass sheen
   function addCaptionStand(x, z, rotY, indexLabel, title, artist, footer, dark) {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     g.rotation.y = rotY;
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.92, 8), dark ? MATS.darkMetal : MATS.bronzeTrim);
+    const bodyMat = dark ? MATS.darkMetal : MATS.bronzeTrim;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.052, 0.92, 12), bodyMat);
     post.position.y = 0.46;
     g.add(post);
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.06, 12), MATS.goldAccent);
-    foot.position.y = 0.03;
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.014, 8, 16), MATS.goldAccent);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 0.86;
+    g.add(collar);
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.045, 16), bodyMat);
+    plinth.position.y = 0.022;
+    g.add(plinth);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.04, 16), MATS.goldAccent);
+    foot.position.y = 0.06;
     g.add(foot);
     const head = new THREE.Group();
     head.position.set(0, 0.96, 0);
     head.rotation.x = -0.58;
-    const board = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.31, 0.035), dark ? MATS.darkMetal : MATS.bronzeTrim);
+    const board = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.34, 0.038), bodyMat);
     head.add(board);
+    const goldRim = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.30, 0.042), MATS.goldAccent);
+    head.add(goldRim);
     const tex = makeCaptionPlaqueTex(indexLabel, title, artist, footer, dark);
     const face = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.70, 0.26),
-      dark ? new THREE.MeshBasicMaterial({ map: tex }) : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, envMapIntensity: 0.25 })
+      new THREE.PlaneGeometry(0.71, 0.265),
+      dark ? new THREE.MeshBasicMaterial({ map: tex }) : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.36, metalness: 0.06, envMapIntensity: 0.42 })
     );
-    face.position.z = 0.02;
+    face.position.z = 0.023;
     head.add(face);
+    // Miniature brass gallery reading light bar crowning the caption plaque
+    const lampBar = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.36, 8), MATS.goldAccent);
+    lampBar.rotation.z = Math.PI / 2;
+    lampBar.position.set(0, 0.19, 0.055);
+    head.add(lampBar);
+    const lampGlow = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.01, 0.012), MATS.coveLight);
+    lampGlow.position.set(0, 0.178, 0.055);
+    head.add(lampGlow);
     g.add(head);
     scene.add(g);
     return g;
   }
 
   /* ============================================================================
-   * 6. LIGHTING (From WORLD_MANIFEST, no shadow maps)
+   * 6. LIGHTING (From WORLD_MANIFEST, no shadow maps, dynamic area mood rig)
    * ============================================================================ */
+  const sceneLights = { hemi: null, sun: null, fill: null };
+  const areaMoodState = {
+    curExposure: 0.78,
+    curHemi: 0.34,
+    curSun: 1.12,
+    curFill: 0.24,
+    fogDayColor: new THREE.Color(0xd8c8b6),
+    fogWarmColor: new THREE.Color(0xdcc9b0),
+    fogSoundColor: new THREE.Color(0x0b1024),
+    fogBeyondColor: new THREE.Color(0x070a18),
+    tmpFogColor: new THREE.Color(0xd8c8b6)
+  };
+
   function buildLights() {
     const L = WORLD_MANIFEST.lights;
-    scene.add(new THREE.HemisphereLight(L.hemi.sky, L.hemi.ground, L.hemi.intensity));
+    const hemi = new THREE.HemisphereLight(L.hemi.sky, L.hemi.ground, L.hemi.intensity);
+    scene.add(hemi);
+    sceneLights.hemi = hemi;
 
     const sun = new THREE.DirectionalLight(L.sun.color, L.sun.intensity);
     sun.position.set(...L.sun.pos);
     scene.add(sun);
+    sceneLights.sun = sun;
 
     const fill = new THREE.DirectionalLight(L.fill.color, L.fill.intensity);
     fill.position.set(...L.fill.pos);
     scene.add(fill);
+    sceneLights.fill = fill;
 
     for (const rl of L.rooms) {
       const pt = new THREE.PointLight(rl.color, rl.intensity, rl.distance, 1.5);
@@ -2086,38 +2408,150 @@
   /* ============================================================================
    * 7. SKY DOME, FLOATING ISLAND, CLOUD SEA, WATERFALLS & GARDENS
    * ============================================================================ */
+  function makeSunCoronaTex() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(128, 128, 4, 128, 128, 126);
+    g.addColorStop(0.0,  'rgba(255, 254, 244, 0.98)');
+    g.addColorStop(0.14, 'rgba(255, 240, 200, 0.78)');
+    g.addColorStop(0.36, 'rgba(255, 214, 152, 0.34)');
+    g.addColorStop(0.68, 'rgba(255, 194, 128, 0.10)');
+    g.addColorStop(1.0,  'rgba(255, 185, 120, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Subtle crepuscular starburst rays radiating from morning sun
+    ctx.save();
+    ctx.translate(128, 128);
+    for (let i = 0; i < 16; i++) {
+      ctx.rotate((Math.PI * 2) / 16);
+      const rg = ctx.createLinearGradient(0, 0, 122, 0);
+      rg.addColorStop(0.0, 'rgba(255, 248, 224, 0.28)');
+      rg.addColorStop(0.45, 'rgba(255, 224, 168, 0.09)');
+      rg.addColorStop(1.0, 'rgba(255, 210, 150, 0.0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(0, -1.6);
+      ctx.lineTo(122, i % 2 === 0 ? -9 : -5);
+      ctx.lineTo(122, i % 2 === 0 ? 9 : 5);
+      ctx.lineTo(0, 1.6);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const t = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
   function buildSky() {
     const c = document.createElement('canvas');
-    c.width = 256; c.height = 512;
+    c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
     const g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0.0,  '#0d2b66');
-    g.addColorStop(0.18, '#1d52a3');
-    g.addColorStop(0.34, '#4584cc');
-    g.addColorStop(0.45, '#93bee0');
-    g.addColorStop(0.505,'#f4cfa0');
-    g.addColorStop(0.545,'#fae2be');
-    g.addColorStop(0.62, '#d8c8b6');
-    g.addColorStop(0.78, '#a7b8cf');
-    g.addColorStop(1.0,  '#7d97b8');
+    g.addColorStop(0.0,   '#071a4a');
+    g.addColorStop(0.14,  '#11367e');
+    g.addColorStop(0.28,  '#265fae');
+    g.addColorStop(0.40,  '#5f9ad1');
+    g.addColorStop(0.465, '#b6cde2');
+    g.addColorStop(0.502, '#f5c790');
+    g.addColorStop(0.538, '#fce1b6');
+    g.addColorStop(0.60,  '#e0cab6');
+    g.addColorStop(0.74,  '#a3b5cc');
+    g.addColorStop(1.0,   '#6c84a6');
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 256, 512);
+    ctx.fillRect(0, 0, 512, 512);
 
-    // Subtle warm sun halo aligned with sun azimuth
-    const sunHalo = ctx.createRadialGradient(168, 210, 4, 168, 210, 68);
-    sunHalo.addColorStop(0.0, 'rgba(255, 250, 232, 0.72)');
-    sunHalo.addColorStop(0.35, 'rgba(255, 224, 175, 0.34)');
-    sunHalo.addColorStop(1.0, 'rgba(255, 212, 155, 0.0)');
-    ctx.fillStyle = sunHalo;
-    ctx.fillRect(90, 130, 156, 160);
+    // Delicate high-altitude morning cirrus streaks
+    for (let i = 0; i < 28; i++) {
+      const cx = (i * 97 + 40) % 512;
+      const cy = 155 + (i % 7) * 14;
+      const rw = 44 + (i % 5) * 26;
+      const rh = 4 + (i % 3) * 3;
+      const cg = ctx.createRadialGradient(cx, cy, 1, cx, cy, rw);
+      cg.addColorStop(0, i % 2 === 0 ? 'rgba(255, 244, 224, 0.22)' : 'rgba(255, 232, 200, 0.16)');
+      cg.addColorStop(1, 'rgba(255, 232, 200, 0)');
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, rh / rw);
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(0, 0, rw, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     const tex = new THREE.CanvasTexture(c);
     if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
     const sky = new THREE.Mesh(
-      new THREE.SphereGeometry(265, 28, 18),
+      new THREE.SphereGeometry(265, 36, 22),
       new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false })
     );
     scene.add(sky);
+
+    // 3D Morning Sun Disc, Corona & Crepuscular Rays aligned exactly with WORLD_MANIFEST.lights.sun.pos
+    const sunDir = new THREE.Vector3(...WORLD_MANIFEST.lights.sun.pos).normalize();
+    const sunDist = 232;
+    const sunPos = sunDir.clone().multiplyScalar(sunDist);
+    const coronaTex = makeSunCoronaTex();
+
+    const sunCorona = new THREE.Mesh(
+      new THREE.PlaneGeometry(135, 135),
+      new THREE.MeshBasicMaterial({
+        map: coronaTex, transparent: true, opacity: 0.92,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      })
+    );
+    sunCorona.position.copy(sunPos);
+    sunCorona.lookAt(0, 0, 0);
+    scene.add(sunCorona);
+    animState.sunCorona = sunCorona;
+
+    // Wide atmospheric morning glow halo behind sun corona (centered gradient so zero edge seam)
+    const sunHaloCanvas = document.createElement('canvas');
+    sunHaloCanvas.width = 128; sunHaloCanvas.height = 128;
+    const sCtx = sunHaloCanvas.getContext('2d');
+    const sg = sCtx.createRadialGradient(64, 64, 2, 64, 64, 62);
+    sg.addColorStop(0.0, 'rgba(255, 234, 184, 0.34)');
+    sg.addColorStop(0.45, 'rgba(255, 206, 142, 0.11)');
+    sg.addColorStop(1.0, 'rgba(255, 196, 130, 0.0)');
+    sCtx.fillStyle = sg;
+    sCtx.fillRect(0, 0, 128, 128);
+    const sunHaloTex = new THREE.CanvasTexture(sunHaloCanvas);
+    if (THREE.SRGBColorSpace) sunHaloTex.colorSpace = THREE.SRGBColorSpace;
+    const sunWideGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(240, 240),
+      new THREE.MeshBasicMaterial({
+        map: sunHaloTex, transparent: true, opacity: 0.85,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      })
+    );
+    sunWideGlow.position.copy(sunDir.clone().multiplyScalar(242));
+    sunWideGlow.lookAt(0, 0, 0);
+    scene.add(sunWideGlow);
+
+    // Subtle morning crepuscular sun-shafts streaming diagonally toward the floating island
+    const shaftTex = makeVerticalGradientTex('rgba(255, 232, 182, 0.15)', 'rgba(255, 222, 165, 0.05)', 'rgba(255, 215, 155, 0.0)', 16, 128);
+    const shaftMat = new THREE.MeshBasicMaterial({
+      map: shaftTex, transparent: true, opacity: 0.55,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false
+    });
+    const shaftSpecs = [
+      { pos: [26, 22, 24], scale: [14, 48, 14] },
+      { pos: [14, 18, 34], scale: [10, 42, 10] },
+      { pos: [36, 19, 10], scale: [11, 44, 11] }
+    ];
+    for (const sh of shaftSpecs) {
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 1.0, 1.0, 16, 1, true), shaftMat);
+      shaft.position.set(...sh.pos);
+      shaft.scale.set(...sh.scale);
+      // Tilt cylinder along sun direction
+      shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), sunDir);
+      scene.add(shaft);
+      decorObjects.push(shaft);
+    }
   }
 
   function buildFloatingIsland() {
@@ -2372,80 +2806,155 @@
       crest.rotation.y = wf.yaw;
       scene.add(crest);
 
-      // Animated mist spray puffs drifting along cascade drop
-      for (let m = 0; m < 4; m++) {
-        const puff = new THREE.Mesh(mistGeo, mistMat);
-        const sx = 1.15 + m * 0.3;
-        const sy = 0.48 + (m % 2) * 0.14;
-        const sz = 0.95 + m * 0.15;
+      // Animated billowing mist spray puffs (soft radial-alpha plumes at crest & plunge)
+      for (let m = 0; m < 6; m++) {
+        const isCrest = m < 2;
+        const puff = new THREE.Mesh(
+          mistGeo,
+          new THREE.MeshBasicMaterial({
+            color: isCrest ? 0xffffff : 0xeef8ff,
+            transparent: true, opacity: isCrest ? 0.34 : 0.24, depthWrite: false
+          })
+        );
+        const sx = isCrest ? (1.2 + m * 0.45) : (1.5 + (m - 2) * 0.48);
+        const sy = isCrest ? 0.44 : (0.58 + (m % 2) * 0.16);
+        const sz = isCrest ? 0.95 : (1.25 + (m - 2) * 0.25);
         puff.scale.set(sx, sy, sz);
-        const bx = wf.x + (m - 1.5) * 1.45;
-        const by = -wf.height * 0.28 - m * 3.4;
-        const bz = wf.z + (m - 1.5) * 0.75;
+        const bx = wf.x + (m - 2.5) * (isCrest ? 0.85 : 1.35);
+        const by = isCrest ? (-0.6 - m * 1.4) : (-wf.height * 0.24 - (m - 2) * 3.8);
+        const bz = wf.z + (m - 2.5) * 0.65;
         puff.position.set(bx, by, bz);
         scene.add(puff);
-        animState.waterfallMists.push({ mesh: puff, bx, by, bz, sx, sy, sz, phase: m * 1.6 + wf.x * 0.1 });
+        animState.waterfallMists.push({ mesh: puff, bx, by, bz, sx, sy, sz, phase: m * 1.35 + wf.x * 0.1 });
       }
+
+      // Live waterfall spray & flying droplet particles (Points) bursting off crest & cascade
+      const sprayCount = 64;
+      const sprayPos = new Float32Array(sprayCount * 3);
+      const sprayMeta = [];
+      const sinY = Math.sin(wf.yaw), cosY = Math.cos(wf.yaw);
+      for (let s = 0; s < sprayCount; s++) {
+        const along = ((s * 0.6180339) % 1 - 0.5) * wf.width * 0.92;
+        const dropFrac = (s * 0.381966) % 1;
+        const outDist = 0.6 + ((s * 17) % 10) * 0.18;
+        const wx = wf.x + cosY * along + sinY * outDist;
+        const wz = wf.z - sinY * along + cosY * outDist;
+        const wy = 0.15 - dropFrac * (wf.height * 0.62);
+        sprayPos[s * 3] = wx;
+        sprayPos[s * 3 + 1] = wy;
+        sprayPos[s * 3 + 2] = wz;
+        sprayMeta.push({
+          bx: wf.x + cosY * along,
+          bz: wf.z - sinY * along,
+          outX: sinY,
+          outZ: cosY,
+          phase: dropFrac,
+          speed: 0.24 + (s % 5) * 0.06,
+          spread: 0.8 + (s % 7) * 0.32,
+          maxDrop: wf.height * (0.45 + (s % 4) * 0.12)
+        });
+      }
+      const sprayGeo = new THREE.BufferGeometry();
+      const sprayAttr = new THREE.BufferAttribute(sprayPos, 3);
+      sprayGeo.setAttribute('position', sprayAttr);
+      const sprayPts = new THREE.Points(
+        sprayGeo,
+        new THREE.PointsMaterial({
+          size: 0.85, map: sprayPuffTex, color: 0xf0fbff,
+          transparent: true, opacity: 0.62, depthWrite: false
+        })
+      );
+      scene.add(sprayPts);
+      decorObjects.push(sprayPts);
+      animState.waterfallSprays.push({ points: sprayPts, attr: sprayAttr, meta: sprayMeta });
     }
   }
 
   function buildCloudSea() {
-    // Rich multi-layered drifting cloud puffs with horizon warmth tinting via InstancedMesh
-    const count = 200;
+    // Volumetric multi-stratum sea of clouds with smooth altitude opacity gradients
     const cloudGeo = new THREE.IcosahedronGeometry(1, 1);
-    const cloudMat = new THREE.MeshLambertMaterial({
-      color: 0xffffff, transparent: true, opacity: 0.60, depthWrite: false
-    });
-    const inst = new THREE.InstancedMesh(cloudGeo, cloudMat, count);
     const dummy = new THREE.Object3D();
     const col = new THREE.Color();
-    const cLow = new THREE.Color(0xd0dfee);
-    const cMid = new THREE.Color(0xf4f0ea);
-    const cHorizon = new THREE.Color(0xffe8ce);
 
-    for (let i = 0; i < count; i++) {
-      const ring = i < 110 ? 'low' : (i < 185 ? 'mid' : 'horizon');
-      const angle = (i * 2.39996) % (Math.PI * 2);
-      const radius = ring === 'low'
-        ? (20 + ((i * 37) % 102))
-        : (ring === 'mid' ? (58 + ((i * 47) % 92)) : (92 + ((i * 53) % 88)));
-      const y = ring === 'low'
-        ? (-14 - ((i * 19) % 17))
-        : (ring === 'mid' ? (-10 + ((i * 13) % 16)) : (-4 + ((i * 17) % 24)));
-      const sx = ring === 'low' ? (11 + (i % 7) * 3.0) : (14 + (i % 6) * 3.8);
-      const sy = sx * (0.24 + (i % 3) * 0.06);
-      const sz = sx * (0.64 + (i % 4) * 0.12);
-      const speed = (0.0038 + (i % 5) * 0.0017) * (i % 2 === 0 ? 1 : 0.72);
+    const strataSpecs = [
+      {
+        name: 'deep', count: 96, opacity: 0.62, emissive: 0x5c7291,
+        rMin: 24, rSpan: 112, yBase: -17, ySpan: 12,
+        sxMin: 14, sxStep: 3.4, cA: 0xc8dcf0, cB: 0xecf0f7
+      },
+      {
+        name: 'mid', count: 92, opacity: 0.44, emissive: 0x7d7268,
+        rMin: 48, rSpan: 108, yBase: -11, ySpan: 14,
+        sxMin: 15, sxStep: 4.0, cA: 0xf6f1ea, cB: 0xffebd2
+      },
+      {
+        name: 'high', count: 64, opacity: 0.25, emissive: 0x917a62,
+        rMin: 74, rSpan: 110, yBase: -3, ySpan: 20,
+        sxMin: 18, sxStep: 4.4, cA: 0xfff5e4, cB: 0xffdfb8
+      }
+    ];
 
-      animState.cloudData.push({ angle, radius, y, sx, sy, sz, speed, phase: i * 0.67 });
-      dummy.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
-      dummy.scale.set(sx, sy, sz);
-      dummy.rotation.y = angle;
-      dummy.updateMatrix();
-      inst.setMatrixAt(i, dummy.matrix);
+    strataSpecs.forEach((st, sIdx) => {
+      const mat = new THREE.MeshLambertMaterial({
+        color: 0xffffff, emissive: st.emissive, emissiveIntensity: 0.46,
+        transparent: true, opacity: st.opacity, depthWrite: false
+      });
+      const inst = new THREE.InstancedMesh(cloudGeo, mat, st.count);
+      const cA = new THREE.Color(st.cA);
+      const cB = new THREE.Color(st.cB);
+      const data = [];
+      for (let i = 0; i < st.count; i++) {
+        const k = i + sIdx * 101;
+        const angle = (k * 2.39996) % (Math.PI * 2);
+        const radius = st.rMin + ((k * 43 + i * 19) % st.rSpan);
+        const y = st.yBase + ((k * 17) % st.ySpan) - st.ySpan * 0.45;
+        const sx = st.sxMin + (i % 6) * st.sxStep;
+        const sy = sx * (0.20 + (i % 4) * 0.055);
+        const sz = sx * (0.62 + (i % 4) * 0.12);
+        const speed = (0.0032 + (i % 5) * 0.0014) * (sIdx === 2 ? 1.25 : (sIdx === 1 ? 0.92 : 0.68));
+        data.push({ angle, radius, y, sx, sy, sz, speed, phase: k * 0.67 });
 
-      if (ring === 'low') col.copy(cLow).lerp(cMid, (i % 5) / 5);
-      else if (ring === 'mid') col.copy(cMid).lerp(cHorizon, (i % 4) / 6);
-      else col.copy(cHorizon);
-      inst.setColorAt(i, col);
-    }
-    inst.instanceMatrix.needsUpdate = true;
-    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-    scene.add(inst);
-    animState.clouds = inst;
-    decorObjects.push(inst);
+        dummy.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+        dummy.scale.set(sx, sy, sz);
+        dummy.rotation.set(0, angle, 0);
+        dummy.updateMatrix();
+        inst.setMatrixAt(i, dummy.matrix);
 
-    // Soft radial-gradient cloud-sea veil far below, rotating slowly
-    const seaDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(225, 40),
-      new THREE.MeshBasicMaterial({
-        map: makeCloudSeaDiscTex(), transparent: true, opacity: 0.78, depthWrite: false
-      })
-    );
-    seaDisc.rotation.x = -Math.PI / 2;
-    seaDisc.position.y = -24;
-    scene.add(seaDisc);
-    animState.cloudSeaDisc = seaDisc;
+        col.copy(cA).lerp(cB, (i % 7) / 6);
+        inst.setColorAt(i, col);
+      }
+      inst.instanceMatrix.needsUpdate = true;
+      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+      scene.add(inst);
+      animState.cloudLayers.push({ inst, data });
+      decorObjects.push(inst);
+      if (sIdx === 0) {
+        animState.clouds = inst;
+        animState.cloudData = data;
+      }
+    });
+
+    // 3 stacked radial-gradient cloud-sea veil discs with stepped opacity & parallax rotation
+    const baseDiscTex = makeCloudSeaDiscTex();
+    const discSpecs = [
+      { y: -19.5, r: 215, opacity: 0.34, tint: 0xfff0dc, rotSpeed: 0.011 },
+      { y: -24.5, r: 235, opacity: 0.56, tint: 0xf2ede8, rotSpeed: -0.007 },
+      { y: -30.5, r: 255, opacity: 0.78, tint: 0xcbd9ec, rotSpeed: 0.004 }
+    ];
+    discSpecs.forEach((ds, idx) => {
+      const seaDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(ds.r, 44),
+        new THREE.MeshBasicMaterial({
+          map: baseDiscTex, color: ds.tint, transparent: true, opacity: ds.opacity, depthWrite: false
+        })
+      );
+      seaDisc.rotation.x = -Math.PI / 2;
+      seaDisc.rotation.z = idx * 1.1;
+      seaDisc.position.y = ds.y;
+      scene.add(seaDisc);
+      animState.cloudSeaDiscs.push({ mesh: seaDisc, rotSpeed: ds.rotSpeed });
+      if (idx === 1) animState.cloudSeaDisc = seaDisc;
+    });
   }
 
   function buildGardens() {
@@ -2464,8 +2973,9 @@
       const inHallWings = x > -31.6 - pad && x < 31.6 + pad && z > -10.6 - pad && z < 10.6 + pad;
       const inBeyond = x > -13.0 - pad && x < 13.0 + pad && z > -38.5 - pad && z < -11.5 + pad;
       if (inGate || inHallWings || inBeyond) return false;
-      // Avoid entrance promenade, reflecting channels & spawn zone
+      // Avoid entrance promenade, reflecting channels, spawn zone & Sky Garden terrace
       if (Math.abs(x) < 9.2 + pad && z > 23.5 && z < 36.8) return false;
+      if (Math.hypot(x - 33.0, z - 13.0) < 4.9 + pad) return false;
       return true;
     }
 
@@ -2547,14 +3057,14 @@
       scene.add(grp);
 
       const cosR = Math.cos(fb.ry), sinR = Math.sin(fb.ry);
-      for (let k = 0; k < 22; k++) {
-        const lx = ((k % 7) / 6 - 0.5) * (fb.w - 0.45) + Math.sin(k * 2.7 + bi) * 0.16;
-        const lz = (Math.floor(k / 7) / 2 - 0.5) * (fb.d - 0.42) + Math.cos(k * 3.1 + bi) * 0.12;
+      for (let k = 0; k < 36; k++) {
+        const lx = ((k % 9) / 8 - 0.5) * (fb.w - 0.36) + Math.sin(k * 2.7 + bi) * 0.15;
+        const lz = (Math.floor(k / 9) / 3 - 0.5) * (fb.d - 0.36) + Math.cos(k * 3.1 + bi) * 0.11;
         const wx = fb.x + lx * cosR - lz * sinR;
         const wz = fb.z + lx * sinR + lz * cosR;
         blossomData.push({
-          x: wx, y: 0.38 + (k % 3) * 0.07, z: wz,
-          s: 0.14 + (k % 4) * 0.035,
+          x: wx, y: 0.38 + (k % 4) * 0.065, z: wz,
+          s: 0.13 + (k % 4) * 0.036,
           col: flowerPalette[(k + bi * 2) % flowerPalette.length]
         });
       }
@@ -2624,23 +3134,36 @@
       if (!tooClose) treeCoords.push({ x, z, s: 0.78 + rand() * 0.52 });
     }
 
-    // Low shrubs along paths and building margins
-    for (let i = 0; i < 160 && shrubCoords.length < 46; i++) {
+    // Low shrubs along paths and building margins (increased richness)
+    for (let i = 0; i < 240 && shrubCoords.length < 72; i++) {
       const x = (rand() * 2 - 1) * 37;
       const z = (rand() * 2 - 1) * 32;
       if (isClearOutdoor(x, z, 0.35) && !nearPath(x, z, 1.25)) {
-        shrubCoords.push({ x, z, s: 0.55 + rand() * 0.55, ry: rand() * Math.PI * 2 });
+        shrubCoords.push({ x, z, s: 0.55 + rand() * 0.58, ry: rand() * Math.PI * 2 });
       }
     }
 
-    for (let i = 0; i < 420 && grassCoords.length < 220; i++) {
+    // Lush high-density meadow grass tufts & scattered wildflowers across island lawns
+    const wildflowerCoords = [];
+    for (let i = 0; i < 1100 && grassCoords.length < 640; i++) {
       const x = (rand() * 2 - 1) * 39;
       const z = (rand() * 2 - 1) * 34;
-      if (isClearOutdoor(x, z, 0.2) && !nearPath(x, z, 1.0)) {
-        grassCoords.push({ x, z, s: 0.65 + rand() * 0.72, ry: rand() * Math.PI * 2 });
+      if (isClearOutdoor(x, z, 0.2) && !nearPath(x, z, 0.95)) {
+        grassCoords.push({ x, z, s: 0.62 + rand() * 0.78, ry: rand() * Math.PI * 2 });
       }
     }
-    for (let i = 0; i < 120 && rockCoords.length < 32; i++) {
+    for (let i = 0; i < 580 && wildflowerCoords.length < 280; i++) {
+      const x = (rand() * 2 - 1) * 38;
+      const z = (rand() * 2 - 1) * 33;
+      if (isClearOutdoor(x, z, 0.25) && !nearPath(x, z, 0.92)) {
+        wildflowerCoords.push({
+          x, z, s: 0.095 + rand() * 0.085,
+          h: 0.22 + rand() * 0.24,
+          col: flowerPalette[i % flowerPalette.length]
+        });
+      }
+    }
+    for (let i = 0; i < 140 && rockCoords.length < 36; i++) {
       const x = (rand() * 2 - 1) * 38;
       const z = (rand() * 2 - 1) * 33;
       if (isClearOutdoor(x, z, 0.6) && !nearPath(x, z, 1.4)) {
@@ -2648,70 +3171,106 @@
       }
     }
 
-    // 3. Natural Multi-Sphere Tree Canopies (4 overlapping organic lobes per tree via InstancedMesh)
+    // 3. Multi-Tiered Layered Tree Canopies (6 organic lobes per tree + rich per-tree seasonal/sunlit color variation)
     const nTrees = treeCoords.length;
     const trunkInst = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.14, 0.29, 2.35, 7),
-      new THREE.MeshStandardMaterial({ color: 0x6b4e37, roughness: 0.92, envMapIntensity: 0.2 }),
+      new THREE.CylinderGeometry(0.14, 0.30, 2.45, 7),
+      new THREE.MeshStandardMaterial({ color: 0x624631, roughness: 0.92, envMapIntensity: 0.2 }),
       nTrees
     );
     const canopyGeo = new THREE.IcosahedronGeometry(1.0, 1);
     const lobeInst1 = new THREE.InstancedMesh(
       canopyGeo,
-      new THREE.MeshStandardMaterial({ color: 0x3b784e, roughness: 0.86, envMapIntensity: 0.24, flatShading: true }),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, envMapIntensity: 0.22, flatShading: true }),
       nTrees * 2
     );
     const lobeInst2 = new THREE.InstancedMesh(
       canopyGeo,
-      new THREE.MeshStandardMaterial({ color: 0x52965c, roughness: 0.82, envMapIntensity: 0.26, flatShading: true }),
-      nTrees
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, envMapIntensity: 0.26, flatShading: true }),
+      nTrees * 2
     );
     const lobeInst3 = new THREE.InstancedMesh(
       canopyGeo,
-      new THREE.MeshStandardMaterial({ color: 0x6cb068, roughness: 0.80, envMapIntensity: 0.28, flatShading: true }),
-      nTrees
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, envMapIntensity: 0.30, flatShading: true }),
+      nTrees * 2
     );
     const shadInst = new THREE.InstancedMesh(
-      new THREE.PlaneGeometry(4.4, 4.4),
+      new THREE.PlaneGeometry(4.8, 4.8),
       MATS.shadowDisc,
       nTrees
     );
 
+    // Botanical tree palettes: Deep Emerald, Sunlit Olive, Morning Sage, Warm Ginkgo-Gold, Soft Sakura-Blush
+    const treePalettes = [
+      [0x285a3a, 0x3f844e, 0x6bb15f],
+      [0x316641, 0x4e9453, 0x82be66],
+      [0x254f3d, 0x3b7b59, 0x61a676],
+      [0x3c6936, 0x689c46, 0xa8c256],
+      [0x4b6a38, 0x8ea848, 0xd4be5b],
+      [0x5c4c52, 0xc87f95, 0xf2bccb]
+    ];
+    const tCol = new THREE.Color();
+
     for (let i = 0; i < nTrees; i++) {
       const { x, z, s } = treeCoords[i];
       const ang = i * 1.37;
+      // Curated distribution: mostly lush varied greens, ~15% warm gold-tip, ~10% soft sakura accent
+      const palIdx = (i % 11 === 4) ? 5 : ((i % 7 === 3) ? 4 : (i % 4));
+      const [hexLow, hexMid, hexTop] = treePalettes[palIdx];
+
       dummy.rotation.set(0, ang, 0);
-      dummy.position.set(x, 1.15 * s, z);
+      dummy.position.set(x, 1.20 * s, z);
       dummy.scale.set(s, s, s);
       dummy.updateMatrix();
       trunkInst.setMatrixAt(i, dummy.matrix);
 
-      // Lower-left & lower-right full foliage lobes
-      dummy.position.set(x + Math.cos(ang) * 0.58 * s, 2.58 * s, z + Math.sin(ang) * 0.58 * s);
+      // Layer 1 (shaded lower skirt — 2 wide organic lobes)
+      tCol.setHex(hexLow);
+      dummy.position.set(x + Math.cos(ang) * 0.66 * s, 2.48 * s, z + Math.sin(ang) * 0.66 * s);
       dummy.rotation.set(0.2, ang, 0.1);
-      dummy.scale.set(1.22 * s, 0.98 * s, 1.15 * s);
+      dummy.scale.set(1.26 * s, 0.92 * s, 1.18 * s);
       dummy.updateMatrix();
       lobeInst1.setMatrixAt(i * 2, dummy.matrix);
+      lobeInst1.setColorAt(i * 2, tCol);
 
-      dummy.position.set(x + Math.cos(ang + 2.2) * 0.55 * s, 2.74 * s, z + Math.sin(ang + 2.2) * 0.55 * s);
+      dummy.position.set(x + Math.cos(ang + 2.3) * 0.62 * s, 2.66 * s, z + Math.sin(ang + 2.3) * 0.62 * s);
       dummy.rotation.set(-0.15, ang + 1.2, 0.2);
-      dummy.scale.set(1.12 * s, 0.96 * s, 1.08 * s);
+      dummy.scale.set(1.18 * s, 0.90 * s, 1.12 * s);
       dummy.updateMatrix();
       lobeInst1.setMatrixAt(i * 2 + 1, dummy.matrix);
+      lobeInst1.setColorAt(i * 2 + 1, tCol);
 
-      // Main central crown lobe
-      dummy.position.set(x + Math.cos(ang + 4.3) * 0.32 * s, 3.22 * s, z + Math.sin(ang + 4.3) * 0.32 * s);
+      // Layer 2 (rich mid crown — 2 fuller lobes)
+      tCol.setHex(hexMid);
+      dummy.position.set(x + Math.cos(ang + 4.2) * 0.42 * s, 3.16 * s, z + Math.sin(ang + 4.2) * 0.42 * s);
       dummy.rotation.set(0.1, ang + 2.4, -0.1);
-      dummy.scale.set(1.36 * s, 1.16 * s, 1.32 * s);
+      dummy.scale.set(1.38 * s, 1.12 * s, 1.32 * s);
       dummy.updateMatrix();
-      lobeInst2.setMatrixAt(i, dummy.matrix);
+      lobeInst2.setMatrixAt(i * 2, dummy.matrix);
+      lobeInst2.setColorAt(i * 2, tCol);
 
-      // Sunlit upper crown tuft
-      dummy.position.set(x + Math.cos(ang + 0.8) * 0.24 * s, 3.88 * s, z + Math.sin(ang + 0.8) * 0.24 * s);
-      dummy.rotation.set(0.25, ang + 0.6, 0.15);
-      dummy.scale.set(0.95 * s, 0.82 * s, 0.92 * s);
+      dummy.position.set(x + Math.cos(ang + 1.1) * 0.48 * s, 3.34 * s, z + Math.sin(ang + 1.1) * 0.48 * s);
+      dummy.rotation.set(-0.12, ang + 0.5, 0.14);
+      dummy.scale.set(1.14 * s, 0.96 * s, 1.10 * s);
       dummy.updateMatrix();
-      lobeInst3.setMatrixAt(i, dummy.matrix);
+      lobeInst2.setMatrixAt(i * 2 + 1, dummy.matrix);
+      lobeInst2.setColorAt(i * 2 + 1, tCol);
+
+      // Layer 3 (sunlit morning crown tufts — 2 upper bright crests)
+      tCol.setHex(hexTop);
+      dummy.position.set(x + Math.cos(ang + 0.6) * 0.28 * s, 3.92 * s, z + Math.sin(ang + 0.6) * 0.28 * s);
+      dummy.rotation.set(0.25, ang + 0.6, 0.15);
+      dummy.scale.set(1.00 * s, 0.82 * s, 0.96 * s);
+      dummy.updateMatrix();
+      lobeInst3.setMatrixAt(i * 2, dummy.matrix);
+      lobeInst3.setColorAt(i * 2, tCol);
+
+      dummy.position.set(x + Math.cos(ang + 3.6) * 0.22 * s, 4.28 * s, z + Math.sin(ang + 3.6) * 0.22 * s);
+      dummy.rotation.set(-0.1, ang + 3.1, -0.12);
+      dummy.scale.set(0.72 * s, 0.64 * s, 0.72 * s);
+      dummy.updateMatrix();
+      lobeInst3.setMatrixAt(i * 2 + 1, dummy.matrix);
+      lobeInst3.setColorAt(i * 2 + 1, tCol);
 
       dummy.position.set(x, 0.03, z);
       dummy.rotation.set(-Math.PI / 2, 0, 0);
@@ -2721,45 +3280,86 @@
 
       circleColliders.push({ x, z, r: 0.44 * s });
     }
+    if (lobeInst1.instanceColor) lobeInst1.instanceColor.needsUpdate = true;
+    if (lobeInst2.instanceColor) lobeInst2.instanceColor.needsUpdate = true;
+    if (lobeInst3.instanceColor) lobeInst3.instanceColor.needsUpdate = true;
     scene.add(trunkInst, lobeInst1, lobeInst2, lobeInst3, shadInst);
 
-    // 4. Low manicured garden shrubs (2-lobe overlapping cushions)
+    // 4. Low manicured garden shrubs (3-lobe overlapping cushions with varied foliage hues)
     const shrubInst = new THREE.InstancedMesh(
       new THREE.IcosahedronGeometry(0.68, 1),
-      new THREE.MeshStandardMaterial({ color: 0x49844f, roughness: 0.86, envMapIntensity: 0.24, flatShading: true }),
-      shrubCoords.length * 2
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, envMapIntensity: 0.24, flatShading: true }),
+      shrubCoords.length * 3
     );
+    const shrubHues = [0x3b7646, 0x4b8a4e, 0x5d9d58, 0x356947];
     for (let i = 0; i < shrubCoords.length; i++) {
       const sh = shrubCoords[i];
+      tCol.setHex(shrubHues[i % shrubHues.length]);
       dummy.position.set(sh.x, 0.32 * sh.s, sh.z);
       dummy.rotation.set(0, sh.ry, 0);
-      dummy.scale.set(sh.s * 1.25, sh.s * 0.72, sh.s * 1.05);
+      dummy.scale.set(sh.s * 1.28, sh.s * 0.74, sh.s * 1.08);
       dummy.updateMatrix();
-      shrubInst.setMatrixAt(i * 2, dummy.matrix);
+      shrubInst.setMatrixAt(i * 3, dummy.matrix);
+      shrubInst.setColorAt(i * 3, tCol);
 
-      dummy.position.set(sh.x + Math.cos(sh.ry) * 0.42 * sh.s, 0.26 * sh.s, sh.z + Math.sin(sh.ry) * 0.42 * sh.s);
+      dummy.position.set(sh.x + Math.cos(sh.ry) * 0.44 * sh.s, 0.26 * sh.s, sh.z + Math.sin(sh.ry) * 0.44 * sh.s);
       dummy.scale.set(sh.s * 0.88, sh.s * 0.58, sh.s * 0.84);
       dummy.updateMatrix();
-      shrubInst.setMatrixAt(i * 2 + 1, dummy.matrix);
+      shrubInst.setMatrixAt(i * 3 + 1, dummy.matrix);
+      shrubInst.setColorAt(i * 3 + 1, tCol);
+
+      tCol.setHex(shrubHues[(i + 2) % shrubHues.length]);
+      dummy.position.set(sh.x - Math.sin(sh.ry) * 0.30 * sh.s, 0.38 * sh.s, sh.z + Math.cos(sh.ry) * 0.30 * sh.s);
+      dummy.scale.set(sh.s * 0.74, sh.s * 0.56, sh.s * 0.72);
+      dummy.updateMatrix();
+      shrubInst.setMatrixAt(i * 3 + 2, dummy.matrix);
+      shrubInst.setColorAt(i * 3 + 2, tCol);
     }
+    if (shrubInst.instanceColor) shrubInst.instanceColor.needsUpdate = true;
     scene.add(shrubInst);
 
-    // 5. Instanced grass tufts
-    const grassGeo = new THREE.ConeGeometry(0.16, 0.46, 4);
+    // 5. High-density multi-blade meadow grass clusters (3 blades per cluster) + scattered wildflowers
+    const grassGeo = new THREE.ConeGeometry(0.11, 0.52, 4);
     const grassInst = new THREE.InstancedMesh(
       grassGeo,
-      new THREE.MeshStandardMaterial({ color: 0x569658, roughness: 0.9, envMapIntensity: 0.2 }),
-      grassCoords.length
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, envMapIntensity: 0.22 }),
+      grassCoords.length * 3
     );
+    const grassHues = [0x46884c, 0x589d56, 0x6cb25d, 0x7bc162];
     for (let i = 0; i < grassCoords.length; i++) {
       const g = grassCoords[i];
-      dummy.position.set(g.x, 0.22 * g.s, g.z);
-      dummy.rotation.set(0, g.ry, 0);
-      dummy.scale.set(g.s, g.s, g.s);
-      dummy.updateMatrix();
-      grassInst.setMatrixAt(i, dummy.matrix);
+      tCol.setHex(grassHues[i % grassHues.length]);
+      for (let b = 0; b < 3; b++) {
+        const ba = g.ry + b * 2.094;
+        dummy.position.set(g.x + Math.cos(ba) * 0.09 * g.s, 0.22 * g.s, g.z + Math.sin(ba) * 0.09 * g.s);
+        dummy.rotation.set(0.18 * Math.cos(ba), ba, 0.18 * Math.sin(ba));
+        dummy.scale.set(g.s * (0.85 + b * 0.12), g.s * (0.88 + (b % 2) * 0.24), g.s);
+        dummy.updateMatrix();
+        grassInst.setMatrixAt(i * 3 + b, dummy.matrix);
+        grassInst.setColorAt(i * 3 + b, tCol);
+      }
     }
+    if (grassInst.instanceColor) grassInst.instanceColor.needsUpdate = true;
     scene.add(grassInst);
+
+    // Wildflower meadow blossoms scattered naturally across island lawns
+    const wildBlossomInst = new THREE.InstancedMesh(
+      new THREE.DodecahedronGeometry(0.85, 0),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, envMapIntensity: 0.30 }),
+      wildflowerCoords.length
+    );
+    for (let i = 0; i < wildflowerCoords.length; i++) {
+      const wf = wildflowerCoords[i];
+      dummy.position.set(wf.x, wf.h, wf.z);
+      dummy.rotation.set(0, i * 1.1, 0);
+      dummy.scale.set(wf.s, wf.s * 0.78, wf.s);
+      dummy.updateMatrix();
+      wildBlossomInst.setMatrixAt(i, dummy.matrix);
+      fCol.setHex(wf.col);
+      wildBlossomInst.setColorAt(i, fCol);
+    }
+    if (wildBlossomInst.instanceColor) wildBlossomInst.instanceColor.needsUpdate = true;
+    scene.add(wildBlossomInst);
 
     // 6. Instanced garden rocks with CC0 rock texture
     const gardenRockMat = makeTiledMat('rock', 2, 2, {
@@ -2779,7 +3379,7 @@
       rockInst.setMatrixAt(i, dummy.matrix);
     }
     scene.add(rockInst);
-    decorObjects.push(flowerLeafInst, blossomInst, shadInst, shrubInst, grassInst, rockInst);
+    decorObjects.push(flowerLeafInst, blossomInst, wildBlossomInst, shadInst, shrubInst, grassInst, rockInst);
   }
 
   /* ============================================================================
@@ -2788,11 +3388,17 @@
   function buildOriginGate() {
     // 01 ORIGIN GATE: X[-10, 10], Z[13, 25], H = 6
     const gateFloorMat = makeTiledMat('marble', 5.0, 3.1, {
-      fallbackColor: 0xd9d1c2, tint: 0xf8f3eb, roughness: 0.32, metalness: 0.08, envMapIntensity: 0.65, bumpScale: 0.014
+      fallbackColor: 0xd9d1c2, tint: 0xf6f0e6, roughness: 0.22, metalness: 0.13, envMapIntensity: 0.98, bumpScale: 0.012
     });
     const floor = new THREE.Mesh(new THREE.BoxGeometry(20, 0.08, 12.2), gateFloorMat);
     floor.position.set(0, 0.02, 19);
     scene.add(floor);
+
+    // Pseudo-reflective morning light sheens across marble floor & bridge approach
+    addFloorSheen(0, 0.068, 24.4, 7.6, 4.2, warmFloorSheenTex, 0.55);
+    addFloorSheen(0, 0.068, 14.2, 5.8, 3.2, warmFloorSheenTex, 0.45);
+    addFloorSheen(-5.2, 0.068, 19.0, 3.4, 8.2, warmFloorSheenTex, 0.34);
+    addFloorSheen(5.2, 0.068, 19.0, 3.4, 8.2, warmFloorSheenTex, 0.34);
 
     // Subtle golden inlaid floor perimeter border inside Origin Gate
     for (const side of [-1, 1]) {
@@ -2824,16 +3430,20 @@
     waterDisc.position.set(0, 0.16, 19);
     scene.add(waterDisc);
 
-    // Dual animated concentric shimmer rings on water garden
-    for (let rIdx = 0; rIdx < 2; rIdx++) {
+    // Multi-wave animated concentric shimmer ripples on water garden
+    for (let rIdx = 0; rIdx < 4; rIdx++) {
       const shimmer = new THREE.Mesh(
-        new THREE.RingGeometry(1.35, 1.48, 36),
-        new THREE.MeshBasicMaterial({ color: 0xe4f9ff, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+        new THREE.RingGeometry(1.18, 1.32, 44),
+        new THREE.MeshBasicMaterial({
+          color: rIdx % 2 === 0 ? 0xe8fbff : 0xfff0cc,
+          transparent: true, opacity: 0.44, side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        })
       );
       shimmer.rotation.x = -Math.PI / 2;
-      shimmer.position.set(0, 0.175, 19);
+      shimmer.position.set(0, 0.176 + rIdx * 0.002, 19);
       scene.add(shimmer);
-      animState.gateWaterRings.push({ mesh: shimmer, phaseOffset: rIdx * 0.5 });
+      animState.gateWaterRings.push({ mesh: shimmer, phaseOffset: rIdx * 0.25 });
     }
 
     // Walkable travertine causeway bridge across the water garden with low marble & gold curbs
@@ -2955,12 +3565,14 @@
       tr.position.set(tx, 1.42, tz);
       scene.add(tr);
 
-      // 4 overlapping spheres for natural indoor tree crown
+      // 6 overlapping layered spheres for lush indoor tree crown with sunlit tonal gradient
       const lobes = [
         [0, 2.75, 0, 1.08, 0.96, 1.08, leafMatB],
-        [0.42, 2.48, 0.28, 0.82, 0.74, 0.82, leafMatA],
-        [-0.40, 2.55, -0.25, 0.85, 0.78, 0.82, leafMatA],
-        [0.12, 3.22, -0.14, 0.72, 0.66, 0.72, leafMatC]
+        [0.44, 2.46, 0.28, 0.84, 0.74, 0.82, leafMatA],
+        [-0.42, 2.52, -0.26, 0.86, 0.76, 0.82, leafMatA],
+        [-0.28, 2.94, 0.34, 0.76, 0.70, 0.76, leafMatB],
+        [0.34, 3.02, -0.24, 0.74, 0.66, 0.74, leafMatC],
+        [0.08, 3.34, -0.06, 0.66, 0.58, 0.66, leafMatC]
       ];
       for (const [ox, oy, oz, sx, sy, sz, mat] of lobes) {
         const lf = new THREE.Mesh(canopyGeo, mat);
@@ -2986,12 +3598,28 @@
       addWindowMullions(wx, 19, 11.8, 0.82, 5.10, 'z', 5, false);
     }
 
-    // North Wall (Z=13) with 5m wide opening X[-2.5, 2.5] + wainscot/baseboard + gold portal frame
+    // North Wall (Z=13) with 5m wide opening X[-2.5, 2.5] + wainscot/baseboard + vertical architectural ribs + gold portal frame
     addBoxWall(-6.25, 3.0, 13.0, 7.5, 6.0, 0.48, MATS.whiteWall, true);
     addBoxWall(6.25,  3.0, 13.0, 7.5, 6.0, 0.48, MATS.whiteWall, true);
     addBoxWall(0,     5.5, 13.0, 5.0, 1.0, 0.48, MATS.whiteWall, false);
+    // Curved gable spandrel sealing the wave roof above North Wall (Z = 13)
+    const gateGableShape = new THREE.Shape();
+    gateGableShape.moveTo(-10.0, 5.95);
+    for (let k = 0; k <= 24; k++) {
+      const gx = -10.0 + (20.0 * k) / 24;
+      const gy = 6.14 + 0.92 * Math.cos((gx / 11.2) * Math.PI * 0.5) + 0.06 * Math.cos((gx / 11.2) * Math.PI * 1.5);
+      gateGableShape.lineTo(gx, gy);
+    }
+    gateGableShape.lineTo(10.0, 5.95);
+    gateGableShape.closePath();
+    const gateGableGeo = new THREE.ExtrudeGeometry(gateGableShape, { depth: 0.44, bevelEnabled: false });
+    const gateNorthGable = new THREE.Mesh(gateGableGeo, MATS.whiteWall);
+    gateNorthGable.position.set(0, 0, 12.78);
+    scene.add(gateNorthGable);
     addInteriorWallTrim(-6.25, 13.0, 7.2, 6.0, 'x', 1, { offset: 0.26 });
     addInteriorWallTrim(6.25,  13.0, 7.2, 6.0, 'x', 1, { offset: 0.26 });
+    addWallRibs(-6.4, 13.0, 5.6, 1.25, 5.65, 'x', 1, 9, { offset: 0.28, mat: MATS.warmBeam, ribW: 0.08, ribD: 0.08, latticeRows: 2, barMat: MATS.goldAccent });
+    addWallRibs(6.4,  13.0, 5.6, 1.25, 5.65, 'x', 1, 9, { offset: 0.28, mat: MATS.warmBeam, ribW: 0.08, ribD: 0.08, latticeRows: 2, barMat: MATS.goldAccent });
     addPortalFrame(0, 13.0, 'ns', 5.0, 5.0, 0.72, false);
 
     // South Entrance Facade (Z=25): Open 9m grand portal X[-4.5, 4.5] + stone plinth piers + gold-trimmed arch
@@ -3024,30 +3652,45 @@
         scene.add(jGold);
       }
       addInteriorWallTrim(s * 7.25, 25.0, 5.1, 6.0, 'x', -1, { offset: 0.31 });
+      // Exterior bronze-and-gold architectural lattice screens & fluted wall ribs on South Facade piers
+      addWallRibs(s * 7.25, 25.0, 4.2, 1.72, 5.62, 'x', 1, 8, {
+        offset: 0.34, mat: MATS.bronzeTrim, ribW: 0.065, ribD: 0.08, latticeRows: 3, barMat: MATS.goldAccent
+      });
+      addWallRibs(s * 7.25, 25.0, 4.2, 1.25, 5.65, 'x', -1, 7, {
+        offset: 0.33, mat: MATS.warmBeam, ribW: 0.075, ribD: 0.07
+      });
     }
 
-    // Sweeping grand portal arch + gleaming gold inner arch liner
+    // Sweeping grand portal arch + triple-layered gleaming gold arch moldings
     const arch = new THREE.Mesh(
-      new THREE.TorusGeometry(4.8, 0.48, 14, 34, Math.PI),
+      new THREE.TorusGeometry(4.8, 0.50, 16, 44, Math.PI),
       MATS.whiteRoof
     );
     arch.position.set(0, 3.8, 25.18);
-    arch.scale.set(1.02, 0.62, 1.65);
+    arch.scale.set(1.02, 0.62, 1.68);
     scene.add(arch);
 
     const archGoldOuter = new THREE.Mesh(
-      new THREE.TorusGeometry(4.42, 0.085, 10, 34, Math.PI),
+      new THREE.TorusGeometry(4.42, 0.095, 12, 44, Math.PI),
       MATS.goldAccent
     );
-    archGoldOuter.position.set(0, 3.8, 25.62);
+    archGoldOuter.position.set(0, 3.8, 25.64);
     archGoldOuter.scale.set(1.02, 0.62, 1.0);
     scene.add(archGoldOuter);
 
-    const archGoldInner = new THREE.Mesh(
-      new THREE.TorusGeometry(4.42, 0.075, 10, 34, Math.PI),
+    const archGoldCrown = new THREE.Mesh(
+      new THREE.TorusGeometry(5.16, 0.065, 10, 44, Math.PI),
       MATS.goldAccent
     );
-    archGoldInner.position.set(0, 3.8, 24.76);
+    archGoldCrown.position.set(0, 3.8, 25.56);
+    archGoldCrown.scale.set(1.02, 0.62, 1.0);
+    scene.add(archGoldCrown);
+
+    const archGoldInner = new THREE.Mesh(
+      new THREE.TorusGeometry(4.42, 0.08, 12, 44, Math.PI),
+      MATS.goldAccent
+    );
+    archGoldInner.position.set(0, 3.8, 24.74);
     archGoldInner.scale.set(1.02, 0.62, 1.0);
     scene.add(archGoldInner);
 
@@ -3064,31 +3707,58 @@
     signGrp.add(signFace);
     scene.add(signGrp);
 
-    // Gentle wave-curved warm roof over Origin Gate (Y ~ 6.05..6.95)
-    const roofGeo = new THREE.PlaneGeometry(21.6, 13.6, 16, 10);
+    // Sculpted double-wave curved warm roof over Origin Gate with bold organic canopy & gold eaves trim
+    const roofGeo = new THREE.PlaneGeometry(22.4, 14.4, 28, 18);
     roofGeo.rotateX(-Math.PI / 2);
     const rp = roofGeo.attributes.position;
     for (let i = 0; i < rp.count; i++) {
       const rx = rp.getX(i);
       const rz = rp.getZ(i);
-      const wave = 0.55 * Math.cos((rx / 10.8) * Math.PI * 0.5) + 0.35 * Math.cos((rz / 6.8) * Math.PI * 0.5);
+      const wave = 0.92 * Math.cos((rx / 11.2) * Math.PI * 0.5)
+        + 0.44 * Math.cos((rz / 7.2) * Math.PI * 0.5)
+        + 0.18 * Math.cos((rx / 11.2) * Math.PI * 1.5) * Math.cos((rz / 7.2) * Math.PI * 0.5);
       rp.setY(i, 6.08 + wave);
     }
     roofGeo.computeVertexNormals();
     const roof = new THREE.Mesh(roofGeo, MATS.ceilingWarm);
     roof.position.set(0, 0, 19.2);
     scene.add(roof);
+
+    // Sculpted white exterior wave-shell crest slightly above inner ceiling for architectural thickness
+    const roofShell = new THREE.Mesh(roofGeo.clone(), MATS.whiteRoof);
+    roofShell.position.set(0, 0.22, 19.2);
+    scene.add(roofShell);
+
+    // Sweeping front & rear eaves gold fascia trim strips following the wave
+    for (const fz of [12.1, 26.3]) {
+      const pts = [];
+      for (let k = 0; k <= 24; k++) {
+        const px = -11.1 + (22.2 * k) / 24;
+        const wy = 6.18 + 0.92 * Math.cos((px / 11.2) * Math.PI * 0.5) + 0.12 * Math.cos((px / 11.2) * Math.PI * 1.5);
+        pts.push(new THREE.Vector3(px, wy, fz));
+      }
+      const eavesCurve = new THREE.CatmullRomCurve3(pts);
+      const eavesGold = new THREE.Mesh(new THREE.TubeGeometry(eavesCurve, 28, 0.065, 8, false), MATS.goldAccent);
+      scene.add(eavesGold);
+    }
   }
 
   function buildDNA369Hall() {
     // 02 DNA369 HALL: X[-9, 9], Z[-9, 9], H = 14
     const hallFloorMat = makeTiledMat('marble', 5.2, 5.2, {
-      fallbackColor: 0xdad2c4, tint: 0xf8f3eb, roughness: 0.30, metalness: 0.09, envMapIntensity: 0.72, bumpScale: 0.014
+      fallbackColor: 0xdad2c4, tint: 0xf6f0e6, roughness: 0.20, metalness: 0.14, envMapIntensity: 1.05, bumpScale: 0.012
     });
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(9.4, 44), hallFloorMat);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(9.4, 48), hallFloorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0.03;
     scene.add(floor);
+
+    // Pseudo-reflective radial skylight sheen pool on marble floor around basin
+    addFloorSheen(0, 0.048, 0, 14.8, 14.8, warmFloorSheenTex, 0.50);
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * Math.PI) / 2;
+      addFloorSheen(Math.sin(ang) * 6.4, 0.049, Math.cos(ang) * 6.4, 3.6, 3.6, warmFloorSheenTex, 0.34);
+    }
 
     // Concentric gleaming gold architectural floor rings + cardinal compass lines
     for (const r of [4.45, 5.65, 7.85]) {
@@ -3166,6 +3836,28 @@
       extStoneArc.position.y = 0.75;
       scene.add(extStoneArc);
 
+      // Vertical architectural interior pilasters + exterior sculptural fins along each rotunda quadrant
+      for (let p = 1; p <= 3; p++) {
+        const pang = tStart + (arcLen * p) / 4;
+        const pxIn = Math.sin(pang) * (R - 0.32);
+        const pzIn = Math.cos(pang) * (R - 0.32);
+        const pilIn = new THREE.Mesh(new THREE.BoxGeometry(0.22, wallH - 0.5, 0.16), MATS.marbleTrim);
+        pilIn.position.set(pxIn, wallH * 0.5, pzIn);
+        pilIn.rotation.y = pang;
+        scene.add(pilIn);
+        const pilGold = new THREE.Mesh(new THREE.BoxGeometry(0.05, wallH - 0.7, 0.19), MATS.goldAccent);
+        pilGold.position.set(pxIn, wallH * 0.5, pzIn);
+        pilGold.rotation.y = pang;
+        scene.add(pilGold);
+
+        const pxOut = Math.sin(pang) * (R + 0.48);
+        const pzOut = Math.cos(pang) * (R + 0.48);
+        const finOut = new THREE.Mesh(new THREE.BoxGeometry(0.18, wallH - 1.4, 0.24), MATS.whiteRoof);
+        finOut.position.set(pxOut, wallH * 0.5 + 0.6, pzOut);
+        finOut.rotation.y = pang;
+        scene.add(finOut);
+      }
+
       // Smooth collision circles placed along each curved quadrant arc
       const steps = 8;
       for (let s = 0; s <= steps; s++) {
@@ -3210,39 +3902,83 @@
     topCove.position.y = 10.62;
     scene.add(topCove);
 
-    // Sweeping warm dome (Y = 10.4 .. 14.4) with circular oculus skylight (r ~ 3.4m) + 12 radial ribs
-    const domeGeo = new THREE.SphereGeometry(9.6, 36, 14, 0, Math.PI * 2, 0.36, 1.02);
+    // Sculpted grand dome (Y = 10.4 .. 15.2) with circular oculus skylight, exterior stepped shell, 16 meridian ribs & concentric rings
+    const domeGeo = new THREE.SphereGeometry(9.6, 48, 20, 0, Math.PI * 2, 0.35, 1.04);
     const domeMesh = new THREE.Mesh(domeGeo, MATS.ceilingWarm);
-    domeMesh.scale.set(1, 0.52, 1);
-    domeMesh.position.y = 9.4;
+    domeMesh.scale.set(1, 0.58, 1);
+    domeMesh.position.y = 9.35;
     scene.add(domeMesh);
 
-    for (let i = 0; i < 12; i++) {
-      const ang = (i / 12) * Math.PI * 2;
-      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 4.9), MATS.warmBeam);
-      const rMid = 5.85;
-      rib.position.set(Math.sin(ang) * rMid, 11.88, Math.cos(ang) * rMid);
-      rib.rotation.y = ang;
-      rib.rotation.x = 0.58;
-      scene.add(rib);
+    const domeOuter = new THREE.Mesh(
+      new THREE.SphereGeometry(9.88, 44, 18, 0, Math.PI * 2, 0.34, 1.02),
+      MATS.whiteRoof
+    );
+    domeOuter.scale.set(1, 0.60, 1);
+    domeOuter.position.y = 9.48;
+    scene.add(domeOuter);
+
+    // Exterior drum tambour ring + gold belt at dome springline
+    const extDrumBand = new THREE.Mesh(new THREE.TorusGeometry(R + 0.48, 0.18, 10, 48), MATS.marbleTrim);
+    extDrumBand.rotation.x = Math.PI / 2;
+    extDrumBand.position.y = 10.55;
+    scene.add(extDrumBand);
+    const extDrumGold = new THREE.Mesh(new THREE.TorusGeometry(R + 0.56, 0.055, 8, 48), MATS.goldAccent);
+    extDrumGold.rotation.x = Math.PI / 2;
+    extDrumGold.position.y = 10.74;
+    scene.add(extDrumGold);
+
+    // 16 curved meridian ribs + gold spline fillets arching into oculus
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      const ribPts = [];
+      for (let s = 0; s <= 8; s++) {
+        const phi = 0.37 + (s / 8) * 1.00;
+        const rr = 9.44 * Math.sin(phi);
+        const yy = 9.35 + 9.44 * 0.58 * Math.cos(phi);
+        ribPts.push(new THREE.Vector3(Math.sin(ang) * rr, yy, Math.cos(ang) * rr));
+      }
+      const ribCurve = new THREE.CatmullRomCurve3(ribPts);
+      const ribMesh = new THREE.Mesh(new THREE.TubeGeometry(ribCurve, 12, 0.095, 6, false), MATS.warmBeam);
+      scene.add(ribMesh);
+      if (i % 2 === 0) {
+        const goldRib = new THREE.Mesh(new THREE.TubeGeometry(ribCurve, 12, 0.032, 6, false), MATS.goldAccent);
+        goldRib.position.y = -0.09;
+        scene.add(goldRib);
+      }
     }
 
-    // Gleaming gold oculus skylight rim
-    const oculusRim = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.24, 12, 40), MATS.goldAccent);
+    // Concentric dome coffer purlin rings
+    for (const [ringR, ringY] of [[7.6, 12.45], [5.7, 13.75]]) {
+      const purlin = new THREE.Mesh(new THREE.TorusGeometry(ringR, 0.08, 8, 44), MATS.warmBeam);
+      purlin.rotation.x = Math.PI / 2;
+      purlin.position.y = ringY;
+      scene.add(purlin);
+      const pGold = new THREE.Mesh(new THREE.TorusGeometry(ringR - 0.06, 0.028, 6, 44), MATS.goldAccent);
+      pGold.rotation.x = Math.PI / 2;
+      pGold.position.y = ringY - 0.06;
+      scene.add(pGold);
+    }
+
+    // Gleaming double gold oculus skylight rim
+    const oculusRim = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.25, 14, 48), MATS.goldAccent);
     oculusRim.rotation.x = Math.PI / 2;
-    oculusRim.position.y = 14.0;
+    oculusRim.position.y = 14.55;
     scene.add(oculusRim);
+    const oculusInner = new THREE.Mesh(new THREE.TorusGeometry(3.16, 0.07, 10, 44), MATS.silverAccent);
+    oculusInner.rotation.x = Math.PI / 2;
+    oculusInner.position.y = 14.38;
+    scene.add(oculusInner);
 
     // Soft golden volumetric light shaft descending from oculus skylight
-    const beamTex = makeVerticalGradientTex('rgba(255,238,200,0.20)', 'rgba(255,244,215,0.06)', 'rgba(255,244,215,0.0)', 16, 128);
+    const beamTex = makeVerticalGradientTex('rgba(255,232,188,0.22)', 'rgba(255,240,205,0.08)', 'rgba(255,244,215,0.0)', 16, 128);
     const beam = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.15, 4.25, 13.6, 24, 1, true),
+      new THREE.CylinderGeometry(3.10, 4.45, 14.2, 28, 1, true),
       new THREE.MeshBasicMaterial({
-        map: beamTex, transparent: true, opacity: 0.65,
+        map: beamTex, transparent: true, opacity: 0.68,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
       })
     );
-    beam.position.y = 7.1;
+    beam.position.y = 7.4;
     scene.add(beam);
 
     // Central circular water basin (r = 3.75m) with stone-wall drum, beveled marble coping & gold rim
@@ -3270,15 +4006,19 @@
     basinWater.position.y = 0.34;
     scene.add(basinWater);
 
-    for (let rIdx = 0; rIdx < 2; rIdx++) {
+    for (let rIdx = 0; rIdx < 4; rIdx++) {
       const ripple = new THREE.Mesh(
-        new THREE.RingGeometry(1.35, 1.48, 36),
-        new THREE.MeshBasicMaterial({ color: 0xcbf6ff, transparent: true, opacity: 0.46, side: THREE.DoubleSide })
+        new THREE.RingGeometry(1.22, 1.36, 44),
+        new THREE.MeshBasicMaterial({
+          color: rIdx % 2 === 0 ? 0xcff8ff : 0xffe8a8,
+          transparent: true, opacity: 0.48, side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        })
       );
       ripple.rotation.x = -Math.PI / 2;
-      ripple.position.y = 0.355;
+      ripple.position.y = 0.356 + rIdx * 0.002;
       scene.add(ripple);
-      animState.dnaRipples.push({ mesh: ripple, phaseOffset: rIdx * 0.5 });
+      animState.dnaRipples.push({ mesh: ripple, phaseOffset: rIdx * 0.25 });
     }
 
     // Tiered architectural pedestal in center of basin (stone + dark obsidian + gleaming gold collars)
@@ -3320,6 +4060,37 @@
     dnaPivot.add(dnaGroup);
     scene.add(dnaPivot);
     animState.dnaSculpture = dnaPivot;
+
+    // Pulsing luminous energy rings & halo orbiting the DNA369 Double Helix sculpture
+    const dnaRingSpecs = [
+      { y: 1.55, r: 2.05, tube: 0.026, col: 0xffd770, tiltX: 0.14, tiltZ: 0.08, speed: 0.95, rotSpeed: 0.35, phase: 0.0 },
+      { y: 2.95, r: 2.38, tube: 0.022, col: 0x7ceeff, tiltX: -0.22, tiltZ: 0.16, speed: 0.78, rotSpeed: -0.28, phase: 1.5 },
+      { y: 4.35, r: 1.92, tube: 0.024, col: 0xffe296, tiltX: 0.18, tiltZ: -0.14, speed: 1.12, rotSpeed: 0.42, phase: 3.0 },
+      { y: 0.72, r: 2.65, tube: 0.018, col: 0x9ef4ff, tiltX: 0.0, tiltZ: 0.0, speed: 0.65, rotSpeed: -0.18, phase: 4.4 }
+    ];
+    for (const rs of dnaRingSpecs) {
+      const rMat = new THREE.MeshBasicMaterial({
+        color: rs.col, transparent: true, opacity: 0.52,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const rMesh = new THREE.Mesh(new THREE.TorusGeometry(rs.r, rs.tube, 10, 56), rMat);
+      rMesh.rotation.set(Math.PI / 2 + rs.tiltX, 0, rs.tiltZ);
+      rMesh.position.set(0, rs.y, 0);
+      scene.add(rMesh);
+
+      // Soft radial aura ribbon accompanying each ring
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: rs.col, transparent: true, opacity: 0.16, side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const halo = new THREE.Mesh(new THREE.RingGeometry(rs.r - 0.18, rs.r + 0.18, 48), haloMat);
+      rMesh.add(halo);
+
+      animState.dnaAuraRings.push({
+        mesh: rMesh, mat: rMat, haloMat: haloMat,
+        baseY: rs.y, speed: rs.speed, rotSpeed: rs.rotSpeed, phase: rs.phase
+      });
+    }
 
     // Readable angled museum caption stand by south edge of basin
     addCaptionStand(1.65, 4.02, 0.35, 'MONUMENT 01', 'DNA369 — Double Helix', 'KIZUNA MUSEUM II CENTERPIECE', '▶ CLICK SCULPTURE FOR DETAILS', false);
@@ -3431,13 +4202,17 @@
   function buildArtGallery() {
     // 03 ART GALLERY: X[-30, -14], Z[-9, 9], H = 6 — Warm oak wood floor & refined museum detailing
     const woodFloorMat = makeTiledMat('wood', 5.0, 5.6, {
-      fallbackColor: 0x8c6b4a, tint: 0xf0e4d2, roughness: 0.42, metalness: 0.06, envMapIntensity: 0.45, bumpScale: 0.018
+      fallbackColor: 0x8c6b4a, tint: 0xeedfc9, roughness: 0.30, metalness: 0.10, envMapIntensity: 0.78, bumpScale: 0.016
     });
     const floor = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.08, 18.2), woodFloorMat);
     floor.position.set(-22, 0.02, 0);
     scene.add(floor);
 
-    // North & South warm plaster exhibition walls + interior wainscot/baseboard/cove + exterior stone plinth
+    // Subtle morning west-window reflection sheen along gallery oak floor
+    addFloorSheen(-27.2, 0.064, 0, 5.4, 14.2, warmFloorSheenTex, 0.34);
+    addFloorSheen(-22.0, 0.064, 0, 10.0, 5.2, warmFloorSheenTex, 0.24);
+
+    // North & South warm plaster exhibition walls + interior wainscot/baseboard/cove + architectural wall ribs + exterior stone plinth
     const extStoneGalMat = makeTiledMat('stone', 6.0, 0.8, {
       fallbackColor: 0x808488, tint: 0xe6e4de, roughness: 0.86, envMapIntensity: 0.26, bumpScale: 0.035
     });
@@ -3445,7 +4220,20 @@
     addBoxWall(-22, 3.0,  9.0, 16.2, 6.0, 0.44, MATS.whiteWall, true);
     addInteriorWallTrim(-22, -9.0, 15.6, 6.0, 'x',  1, { offset: 0.24 });
     addInteriorWallTrim(-22,  9.0, 15.6, 6.0, 'x', -1, { offset: 0.24 });
+    // Architectural framing pilasters between and flanking the 4 exhibition bays
     for (const s of [-1, 1]) {
+      for (const px of [-28.8, -22.0, -15.2]) {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.26, 5.65, 0.16), MATS.marbleTrim);
+        pil.position.set(px, 2.95, s * 8.76);
+        scene.add(pil);
+        const pg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 5.45, 0.19), MATS.goldAccent);
+        pg.position.set(px, 2.95, s * 8.76);
+        scene.add(pg);
+      }
+      // Exterior decorative vertical louvre ribs & stone plinth
+      addWallRibs(-22, s * 9.0, 14.4, 1.55, 5.55, 'x', s, 16, {
+        offset: 0.26, mat: MATS.warmBeam, ribW: 0.075, ribD: 0.10, latticeRows: 2, barMat: MATS.goldAccent
+      });
       const extPlinth = new THREE.Mesh(new THREE.BoxGeometry(16.4, 1.35, 0.14), extStoneGalMat);
       extPlinth.position.set(-22, 0.67, s * 9.25);
       scene.add(extPlinth);
@@ -3470,6 +4258,25 @@
     westGlass.rotation.y = Math.PI / 2;
     scene.add(westGlass);
     addWindowMullions(-30.0, 0, 17.6, 0.82, 5.10, 'z', 6, false);
+
+    // Curved gable spandrels sealing the vaulted wave roof cleanly at West (X=-30) & East (X=-14)
+    const galGableShape = new THREE.Shape();
+    galGableShape.moveTo(-9.0, 5.95);
+    for (let k = 0; k <= 24; k++) {
+      const gz = -9.0 + (18.0 * k) / 24;
+      const gy = 6.12 + 1.05 * Math.cos((gz / 10.0) * Math.PI * 0.5) + 0.16 * Math.cos((gz / 10.0) * Math.PI * 1.5);
+      galGableShape.lineTo(gz, gy);
+    }
+    galGableShape.lineTo(9.0, 5.95);
+    galGableShape.closePath();
+    const galGableGeo = new THREE.ExtrudeGeometry(galGableShape, { depth: 0.44, bevelEnabled: false });
+    galGableGeo.rotateY(Math.PI / 2);
+    const westGable = new THREE.Mesh(galGableGeo, MATS.whiteWall);
+    westGable.position.set(-30.22, 0, 0);
+    scene.add(westGable);
+    const eastGable = new THREE.Mesh(galGableGeo, MATS.whiteWall);
+    eastGable.position.set(-14.22, 0, 0);
+    scene.add(eastGable);
 
     // Coffered ceiling beams & museum track-lighting rails beneath warm vaulted roof
     for (const bx of [-27.6, -24.0, -20.0, -16.4]) {
@@ -3499,27 +4306,55 @@
       }
     }
 
-    // Gentle vaulted warm wave roof
-    const roofGeo = new THREE.PlaneGeometry(17.4, 19.2, 12, 12);
+    // Sculpted vaulted warm wave roof with exterior shell, gold eaves fascia & arched ribs
+    const roofGeo = new THREE.PlaneGeometry(18.0, 20.0, 22, 22);
     roofGeo.rotateX(-Math.PI / 2);
     const rp = roofGeo.attributes.position;
     for (let i = 0; i < rp.count; i++) {
       const rx = rp.getX(i), rz = rp.getZ(i);
-      rp.setY(i, 6.08 + 0.62 * Math.cos((rz / 9.6) * Math.PI * 0.5) + 0.2 * Math.cos((rx / 8.7) * Math.PI * 0.5));
+      const wave = 1.05 * Math.cos((rz / 10.0) * Math.PI * 0.5)
+        + 0.34 * Math.cos((rx / 9.0) * Math.PI * 0.5)
+        + 0.16 * Math.cos((rz / 10.0) * Math.PI * 1.5);
+      rp.setY(i, 6.06 + wave);
     }
     roofGeo.computeVertexNormals();
     const roof = new THREE.Mesh(roofGeo, MATS.ceilingWarm);
     roof.position.set(-22, 0, 0);
     scene.add(roof);
 
-    // Luxury multi-layer framed artworks (art-01..04) with brass picture-lights & large readable plaques
+    const roofOuter = new THREE.Mesh(roofGeo.clone(), MATS.whiteRoof);
+    roofOuter.position.set(-22, 0.22, 0);
+    scene.add(roofOuter);
+
+    // Gold curved fascia edge along West panoramic gallery overlook
+    const westEavesPts = [];
+    for (let k = 0; k <= 20; k++) {
+      const pz = -9.8 + (19.6 * k) / 20;
+      const py = 6.16 + 1.05 * Math.cos((pz / 10.0) * Math.PI * 0.5) + 0.12 * Math.cos((pz / 10.0) * Math.PI * 1.5);
+      westEavesPts.push(new THREE.Vector3(-30.9, py, pz));
+    }
+    const westEavesGold = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(westEavesPts), 24, 0.06, 8, false),
+      MATS.goldAccent
+    );
+    scene.add(westEavesGold);
+
+    // Luxury multi-layer framed artworks (art-01..04) with brass picture-lights, spotlight pools & refined plaques
     const outerFrameMat = new THREE.MeshStandardMaterial({
-      color: 0x261d17, roughness: 0.30, metalness: 0.42, envMapIntensity: 0.85
+      color: 0x221812, roughness: 0.24, metalness: 0.48, envMapIntensity: 1.15
     });
-    const innerMat = new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.80, envMapIntensity: 0.2 });
+    const innerMat = new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.78, envMapIntensity: 0.22 });
+    const frameShadowMat = new THREE.MeshBasicMaterial({
+      map: shadowDiscTex, transparent: true, opacity: 0.52, depthWrite: false
+    });
     const softGlowMat = new THREE.MeshBasicMaterial({
-      map: makeSoftGlowTex('rgba(255,238,200,0.22)', 'rgba(255,232,185,0.06)'),
+      map: makeSoftGlowTex('rgba(255,234,190,0.34)', 'rgba(255,222,168,0.11)'),
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const artSpotConeTex = makeVerticalGradientTex('rgba(255,234,188,0.0)', 'rgba(255,232,182,0.12)', 'rgba(255,220,160,0.0)', 16, 128);
+    const artSpotConeMat = new THREE.MeshBasicMaterial({
+      map: artSpotConeTex, transparent: true, opacity: 0.42,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
     });
 
     WORLD_MANIFEST.exhibits.artworks.forEach((art, idx) => {
@@ -3528,27 +4363,43 @@
       group.rotation.y = art.rotY;
 
       const { w, h } = art.size;
-      // 1. Thick luxury dark-walnut/ebony outer stepped molding frame
-      const frameBack = new THREE.Mesh(new THREE.BoxGeometry(w + 0.46, h + 0.46, 0.16), outerFrameMat);
+      // 0. Subtle ambient wall drop-shadow framing the artwork for sculpted relief depth
+      const dropShadow = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.96, h + 0.96), frameShadowMat);
+      dropShadow.position.set(0, -0.05, -0.065);
+      group.add(dropShadow);
+
+      // 1. Thick luxury dark-walnut/ebony stepped molding frame + outer gold pinstripe
+      const frameBack = new THREE.Mesh(new THREE.BoxGeometry(w + 0.50, h + 0.50, 0.15), outerFrameMat);
       group.add(frameBack);
-      const frameLip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.34, h + 0.34, 0.21), outerFrameMat);
+      const outerGold = new THREE.Mesh(new THREE.BoxGeometry(w + 0.44, h + 0.44, 0.175), MATS.goldAccent);
+      group.add(outerGold);
+      const frameLip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.36, h + 0.36, 0.22), outerFrameMat);
       group.add(frameLip);
-      // 2. Gleaming beveled gold inner fillet border
-      const goldFillet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.24, h + 0.24, 0.225), MATS.goldAccent);
+      // 2. Gleaming beveled gold inner fillet border + corner gold ornaments
+      const goldFillet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.25, h + 0.25, 0.236), MATS.goldAccent);
       group.add(goldFillet);
-      // 3. Crisp gallery archival mat board
-      const matBoard = new THREE.Mesh(new THREE.BoxGeometry(w + 0.15, h + 0.15, 0.235), innerMat);
+      for (const cx of [-1, 1]) {
+        for (const cy of [-1, 1]) {
+          const cornerOrn = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.245), MATS.goldAccent);
+          cornerOrn.position.set(cx * (w * 0.5 + 0.18), cy * (h * 0.5 + 0.18), 0);
+          group.add(cornerOrn);
+        }
+      }
+      // 3. Crisp gallery archival mat board with inner shadow groove
+      const matBoard = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, h + 0.16, 0.244), innerMat);
       group.add(matBoard);
+      const innerBevel = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, h + 0.04, 0.248), MATS.bronzeTrim);
+      group.add(innerBevel);
 
       // Fallback canvas texture immediately; upgraded on TextureLoader success
       const fb = makeArtFallbackTex(art);
       const artMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff, map: fb.tex, roughness: 0.42, metalness: 0.04, envMapIntensity: 0.25
+        color: 0xffffff, map: fb.tex, roughness: 0.38, metalness: 0.04, envMapIntensity: 0.32
       });
       safeLoadTexture(art.src, artMat);
 
       const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), artMat);
-      canvasMesh.position.z = 0.122;
+      canvasMesh.position.z = 0.128;
       canvasMesh.userData.exhibit = {
         id: art.id,
         area: 'art-gallery',
@@ -3564,23 +4415,40 @@
       group.add(canvasMesh);
       interactiveObjects.push(canvasMesh);
 
-      // Sleek brass picture-light bar mounted above frame + soft warm wall glow
-      const lightArm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.34), MATS.goldAccent);
-      lightArm.position.set(0, h * 0.5 + 0.34, 0.18);
+      // Sleek brass picture-light reflector hood + glowing warm filament + wall/floor spotlight light pools
+      const lightArm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.38), MATS.goldAccent);
+      lightArm.position.set(0, h * 0.5 + 0.36, 0.19);
       group.add(lightArm);
-      const lightBar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1.05, 10), MATS.goldAccent);
+      const lightBar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 1.18, 12), MATS.goldAccent);
       lightBar.rotation.z = Math.PI / 2;
-      lightBar.position.set(0, h * 0.5 + 0.34, 0.34);
+      lightBar.position.set(0, h * 0.5 + 0.36, 0.37);
       group.add(lightBar);
+      const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.018, 0.024), MATS.coveLight);
+      ledStrip.position.set(0, h * 0.5 + 0.32, 0.36);
+      group.add(ledStrip);
 
-      const softWash = new THREE.Mesh(new THREE.PlaneGeometry(w + 1.4, h + 1.4), softGlowMat);
-      softWash.position.set(0, 0.25, 0.01);
+      // Pseudo spotlight pool washing the wall around the artwork
+      const softWash = new THREE.Mesh(new THREE.PlaneGeometry(w + 2.0, h + 1.9), softGlowMat);
+      softWash.position.set(0, 0.32, -0.04);
       group.add(softWash);
 
-      // Large, crisp, readable gallery museum caption plaque below artwork
-      const plaqueBack = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.46, 0.045), MATS.bronzeTrim);
-      plaqueBack.position.set(0, -h * 0.5 - 0.52, 0.03);
+      // Subtle volumetric spotlight cone descending from ceiling track light toward artwork
+      const spotCone = new THREE.Mesh(new THREE.ConeGeometry(1.55, 3.6, 18, 1, true), artSpotConeMat);
+      spotCone.position.set(0, 1.15, 1.45);
+      spotCone.rotation.x = 0.58;
+      group.add(spotCone);
+
+      // Warm elliptical spotlight light pool on oak floor in front of artwork
+      const floorSign = art.pos.z < 0 ? 1 : -1;
+      addFloorSheen(art.pos.x, 0.066, art.pos.z + floorSign * 1.95, 3.4, 2.5, warmFloorSheenTex, 0.52);
+
+      // Refined luxury gallery museum caption plaque below artwork with gold bezel
+      const plaqueBack = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.50, 0.048), MATS.bronzeTrim);
+      plaqueBack.position.set(0, -h * 0.5 - 0.54, 0.03);
       group.add(plaqueBack);
+      const plaqueGold = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.45, 0.054), MATS.goldAccent);
+      plaqueGold.position.set(0, -h * 0.5 - 0.54, 0.03);
+      group.add(plaqueGold);
       const plaqueTex = makeCaptionPlaqueTex(
         'ARCHIVE 0' + (idx + 1),
         art.title.replace(/^KIZUNA ARCHIVE [IVX]+ — /, ''),
@@ -3589,10 +4457,10 @@
         false
       );
       const plaqueFace = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.18, 0.42),
-        new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.45, envMapIntensity: 0.25 })
+        new THREE.PlaneGeometry(1.20, 0.425),
+        new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.36, metalness: 0.06, envMapIntensity: 0.42 })
       );
-      plaqueFace.position.set(0, -h * 0.5 - 0.52, 0.056);
+      plaqueFace.position.set(0, -h * 0.5 - 0.54, 0.06);
       group.add(plaqueFace);
 
       scene.add(group);
@@ -3656,6 +4524,10 @@
     floor.position.set(22, 0.02, 0);
     scene.add(floor);
 
+    // Pseudo-reflective neon specular pools on dark floor under central emitter & east waveform wall
+    addFloorSheen(22, 0.068, 0, 9.2, 9.2, coolFloorSheenTex, 0.44);
+    addFloorSheen(28.4, 0.068, 0, 3.6, 13.6, coolFloorSheenTex, 0.36);
+
     // Subtle neon floor sound rings + metallic emitter base plinth under circular waveform bars
     const emitterPlinth = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.16, 10, 44), MATS.darkMetal);
     emitterPlinth.rotation.x = Math.PI / 2;
@@ -3697,14 +4569,29 @@
     eastPlinth.position.set(30.42, 0.67, 0);
     scene.add(eastPlinth);
 
-    // Subtle vertical dark acoustic pilasters along North & South walls for architectural depth
+    // Concert-hall acoustic vertical slat baffle ribs + pilasters along walls & exterior sculptural ribs
     for (const px of [15.5, 22.0, 28.5]) {
       for (const s of [-1, 1]) {
         const pil = new THREE.Mesh(new THREE.BoxGeometry(0.28, 7.6, 0.18), MATS.darkMetal);
         pil.position.set(px, 3.9, s * 8.74);
         scene.add(pil);
+        const pg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 7.4, 0.21), MATS.goldAccent);
+        pg.position.set(px, 3.9, s * 8.74);
+        scene.add(pg);
       }
     }
+    // Acoustic slat ribs on interior walls (between music panels & along East wall) and exterior lattice ribs
+    for (const s of [-1, 1]) {
+      addWallRibs(15.2, s * 8.92, 1.4, 1.2, 7.3, 'x', -s, 5, { offset: 0.18, mat: MATS.darkMetal, ribW: 0.06, ribD: 0.07 });
+      addWallRibs(22.0, s * 8.92, 1.8, 1.2, 7.3, 'x', -s, 6, { offset: 0.18, mat: MATS.darkMetal, ribW: 0.06, ribD: 0.07 });
+      addWallRibs(28.8, s * 8.92, 1.4, 1.2, 7.3, 'x', -s, 5, { offset: 0.18, mat: MATS.darkMetal, ribW: 0.06, ribD: 0.07 });
+      addWallRibs(22, s * 9.22, 14.6, 1.55, 7.55, 'x', s, 16, {
+        offset: 0.20, mat: MATS.warmBeam, ribW: 0.08, ribD: 0.10, latticeRows: 2, barMat: MATS.goldAccent
+      });
+    }
+    addWallRibs(30.22, 0, 16.4, 1.55, 7.55, 'z', 1, 18, {
+      offset: 0.20, mat: MATS.warmBeam, ribW: 0.08, ribD: 0.10, latticeRows: 2, barMat: MATS.goldAccent
+    });
 
     // West wall (X=14) with 5m opening Z[-2.5, 2.5] + dark gold-trimmed portal (seals light gap cleanly)
     addBoxWall(14.08, 4.0, -5.75, 0.26, 8.0, 6.5, MATS.darkWall, true);
@@ -3721,17 +4608,31 @@
     innerCeil.position.set(22, 7.9, 0);
     scene.add(innerCeil);
 
-    const outerRoofGeo = new THREE.PlaneGeometry(17.6, 19.6, 12, 12);
+    const outerRoofGeo = new THREE.PlaneGeometry(18.4, 20.4, 22, 22);
     outerRoofGeo.rotateX(-Math.PI / 2);
     const orp = outerRoofGeo.attributes.position;
     for (let i = 0; i < orp.count; i++) {
       const rx = orp.getX(i), rz = orp.getZ(i);
-      orp.setY(i, 8.15 + 0.85 * Math.cos((rz / 9.8) * Math.PI * 0.5) * Math.cos((rx / 8.8) * Math.PI * 0.45));
+      const wave = 1.45 * Math.cos((rz / 10.2) * Math.PI * 0.5) * Math.cos((rx / 9.2) * Math.PI * 0.45)
+        + 0.22 * Math.cos((rz / 10.2) * Math.PI * 1.5);
+      orp.setY(i, 8.15 + wave);
     }
     outerRoofGeo.computeVertexNormals();
     const outerRoof = new THREE.Mesh(outerRoofGeo, MATS.whiteRoof);
     outerRoof.position.set(22, 0, 0);
     scene.add(outerRoof);
+
+    // Gold wave fascia rim crowning the Sound of Life exterior shell
+    const eastEavesPts = [];
+    for (let k = 0; k <= 20; k++) {
+      const pz = -10.0 + (20.0 * k) / 20;
+      const py = 8.18 + 0.55 * Math.cos((pz / 10.2) * Math.PI * 0.5) + 0.16 * Math.cos((pz / 10.2) * Math.PI * 1.5);
+      eastEavesPts.push(new THREE.Vector3(31.1, py, pz));
+    }
+    scene.add(new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(eastEavesPts), 24, 0.06, 8, false),
+      MATS.goldAccent
+    ));
 
     // Sculptural acoustic ceiling ribs with subtle luminous blue-gold accent strips
     const ribMat = new THREE.MeshStandardMaterial({ color: 0x161d30, emissive: 0x0c1e33, emissiveIntensity: 0.35, roughness: 0.4, metalness: 0.5, envMapIntensity: 0.45 });
@@ -3745,10 +4646,11 @@
       scene.add(rAccent);
     }
 
-    // 4 Music Panels with luxury thick metallic+gold frames & large readable glowing caption plaques
+    // 4 Music Panels with luxury thick metallic+gold frames, spotlight pools & illuminated glass-rimmed plaques
     const panelBackMat = new THREE.MeshStandardMaterial({
-      color: 0x13192b, emissive: 0x09142a, emissiveIntensity: 0.45, roughness: 0.28, metalness: 0.72, envMapIntensity: 0.9
+      color: 0x101626, emissive: 0x071024, emissiveIntensity: 0.42, roughness: 0.22, metalness: 0.80, envMapIntensity: 1.25
     });
+    const soundSpotTex = makeVerticalGradientTex('rgba(110, 200, 255, 0.20)', 'rgba(130, 96, 240, 0.06)', 'rgba(80, 60, 180, 0.0)', 16, 128);
     WORLD_MANIFEST.exhibits.music.forEach((track, idx) => {
       const { tex, dataUrl } = makeMusicJacket(track);
       const grp = new THREE.Group();
@@ -3756,20 +4658,55 @@
       grp.rotation.y = track.rotY;
 
       const { w, h } = track.size;
-      // Thick stepped dark-metal frame + gold inner chamfer + glowing ambient rim
-      const backing = new THREE.Mesh(new THREE.BoxGeometry(w + 0.42, h + 0.42, 0.18), panelBackMat);
+      // Thick stepped dark-metal frame + corner gold brackets + gold inner chamfer + glowing ambient halo
+      const backing = new THREE.Mesh(new THREE.BoxGeometry(w + 0.46, h + 0.46, 0.18), panelBackMat);
       grp.add(backing);
-      const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.22, h + 0.22, 0.21), MATS.goldAccent);
+      const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.26, h + 0.26, 0.215), MATS.goldAccent);
       grp.add(goldTrim);
-      const innerShadow = new THREE.Mesh(new THREE.BoxGeometry(w + 0.10, h + 0.10, 0.22), MATS.darkMetal);
+      const innerShadow = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, h + 0.12, 0.226), MATS.darkMetal);
       grp.add(innerShadow);
+      for (const cx of [-1, 1]) {
+        for (const cy of [-1, 1]) {
+          const brk = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.23), MATS.goldAccent);
+          brk.position.set(cx * (w * 0.5 + 0.17), cy * (h * 0.5 + 0.17), 0);
+          grp.add(brk);
+        }
+      }
 
       const glowRim = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 0.50, h + 0.50, 0.05),
-        new THREE.MeshBasicMaterial({ color: track.palette[1], transparent: true, opacity: 0.42 })
+        new THREE.BoxGeometry(w + 0.56, h + 0.56, 0.05),
+        new THREE.MeshBasicMaterial({ color: track.palette[1], transparent: true, opacity: 0.48 })
       );
       glowRim.position.z = -0.07;
       grp.add(glowRim);
+
+      // Subtle atmospheric spotlight halo washing dark acoustic wall + descending spotlight cone
+      const wallHalo = new THREE.Mesh(
+        new THREE.PlaneGeometry(w + 2.4, h + 2.4),
+        new THREE.MeshBasicMaterial({
+          map: makeFloorSheenTex('rgba(110, 210, 255, 0.28)', 'rgba(138, 86, 240, 0.08)'),
+          color: track.palette[1],
+          transparent: true, opacity: 0.65,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        })
+      );
+      wallHalo.position.set(0, 0.15, -0.085);
+      grp.add(wallHalo);
+
+      const spotBeam = new THREE.Mesh(
+        new THREE.ConeGeometry(1.6, 4.4, 18, 1, true),
+        new THREE.MeshBasicMaterial({
+          map: soundSpotTex, color: track.palette[1], transparent: true, opacity: 0.42,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        })
+      );
+      spotBeam.position.set(0, 1.55, 1.15);
+      spotBeam.rotation.x = 0.42;
+      grp.add(spotBeam);
+
+      // Colored spotlight light pool on dark reflective floor below music panel
+      const floorSign = track.pos.z < 0 ? 1 : -1;
+      addFloorSheen(track.pos.x, 0.070, track.pos.z + floorSign * 1.9, 3.6, 2.8, coolFloorSheenTex, 0.48);
 
       const faceMat = new THREE.MeshBasicMaterial({ map: tex });
       const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), faceMat);
@@ -3789,10 +4726,13 @@
       grp.add(face);
       interactiveObjects.push(face);
 
-      // Large, high-contrast illuminated caption plaque below each music panel
-      const pBack = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.46, 0.05), MATS.darkMetal);
-      pBack.position.set(0, -h * 0.5 - 0.54, 0.03);
+      // High-contrast gold-trimmed illuminated caption plaque below each music panel
+      const pBack = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.50, 0.05), MATS.darkMetal);
+      pBack.position.set(0, -h * 0.5 - 0.56, 0.03);
       grp.add(pBack);
+      const pGold = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.45, 0.056), MATS.goldAccent);
+      pGold.position.set(0, -h * 0.5 - 0.56, 0.03);
+      grp.add(pGold);
       const pTex = makeCaptionPlaqueTex(
         'TRACK 0' + (idx + 1),
         track.title,
@@ -3801,10 +4741,10 @@
         true
       );
       const pFace = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.30, 0.42),
+        new THREE.PlaneGeometry(1.32, 0.425),
         new THREE.MeshBasicMaterial({ map: pTex })
       );
-      pFace.position.set(0, -h * 0.5 - 0.54, 0.06);
+      pFace.position.set(0, -h * 0.5 - 0.56, 0.062);
       grp.add(pFace);
 
       scene.add(grp);
@@ -3854,6 +4794,10 @@
     floor.position.set(0, 0.02, -19);
     scene.add(floor);
 
+    // Pseudo-reflective celestial sheen & golden sculpture spotlight reflection on obsidian floor
+    addFloorSheen(0, 0.068, -19.2, 7.6, 7.6, goldFloorSheenTex, 0.58);
+    addFloorSheen(0, 0.068, -23.0, 12.4, 3.8, coolFloorSheenTex, 0.42);
+
     // Side walls (X = ±10): Dark cosmic interior + architectural pilasters & gold trims + exterior stone plinth
     const extStoneBeyondMat = makeTiledMat('stone', 4.8, 0.8, {
       fallbackColor: 0x808488, tint: 0xe6e4de, roughness: 0.86, envMapIntensity: 0.26, bumpScale: 0.035
@@ -3865,7 +4809,7 @@
       const ep = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 12.8), extStoneBeyondMat);
       ep.position.set(side * 10.42, 0.67, -19);
       scene.add(ep);
-      // Vertical dark obsidian pilasters with gold inlay strips
+      // Vertical dark obsidian pilasters with gold inlay strips + celestial lattice panels
       for (const pz of [-15.2, -19.0, -22.8]) {
         const pil = new THREE.Mesh(new THREE.BoxGeometry(0.22, 11.6, 0.36), MATS.darkMetal);
         pil.position.set(side * 9.72, 5.9, pz);
@@ -3874,6 +4818,12 @@
         pg.position.set(side * 9.60, 5.9, pz);
         scene.add(pg);
       }
+      addWallRibs(side * 9.92, -19, 10.6, 1.4, 11.2, 'z', -side, 12, {
+        offset: 0.16, mat: MATS.darkMetal, ribW: 0.055, ribD: 0.07, latticeRows: 3, barMat: MATS.goldAccent, barH: 0.03
+      });
+      addWallRibs(side * 10.22, -19, 11.0, 1.6, 11.4, 'z', side, 12, {
+        offset: 0.20, mat: MATS.warmBeam, ribW: 0.08, ribD: 0.10, latticeRows: 2, barMat: MATS.goldAccent
+      });
     }
 
     // South wall (Z = -13) with 5m opening X[-2.5, 2.5] + gold portal frame
@@ -3899,12 +4849,17 @@
       scene.add(rg);
     }
     const outerDome = new THREE.Mesh(
-      new THREE.SphereGeometry(11.4, 24, 10, 0, Math.PI * 2, 0, Math.PI * 0.42),
+      new THREE.SphereGeometry(11.6, 36, 16, 0, Math.PI * 2, 0, Math.PI * 0.45),
       MATS.whiteRoof
     );
-    outerDome.scale.set(1.0, 0.35, 0.72);
-    outerDome.position.set(0, 11.5, -19);
+    outerDome.scale.set(1.0, 0.48, 0.74);
+    outerDome.position.set(0, 11.45, -19);
     scene.add(outerDome);
+    const domeRingGold = new THREE.Mesh(new THREE.TorusGeometry(10.6, 0.07, 8, 48), MATS.goldAccent);
+    domeRingGold.rotation.x = Math.PI / 2;
+    domeRingGold.scale.set(1.0, 0.72, 1.0);
+    domeRingGold.position.set(0, 12.15, -19);
+    scene.add(domeRingGold);
 
     // North Cosmic Window Wall (Z = -25): monumental gold-framed viewing portal + glass barrier
     addBoxWall(-8.6, 6.0, -25.0, 2.8, 12.0, 0.52, MATS.cosmosWall, true);
@@ -3914,8 +4869,8 @@
     const cosmicGlass = new THREE.Mesh(
       new THREE.PlaneGeometry(14.5, 9.4),
       new THREE.MeshStandardMaterial({
-        color: 0x90c8ff, transparent: true, opacity: 0.12,
-        roughness: 0.06, metalness: 0.22, envMapIntensity: 0.9, depthWrite: false
+        color: 0x8cc8ff, transparent: true, opacity: 0.16,
+        roughness: 0.04, metalness: 0.34, envMapIntensity: 1.95, depthWrite: false
       })
     );
     cosmicGlass.position.set(0, 5.6, -24.88);
@@ -3959,30 +4914,77 @@
     cosmosOuterShell.position.set(0, 5.6, -24.8);
     scene.add(cosmosOuterShell);
 
-    // 3D Starfield inside the cosmic window
-    const starCount = 520;
+    // 3D Starfield inside the cosmic window with per-star twinkle modulation + bright flare hero stars
+    const starCount = 640;
     const starPos = new Float32Array(starCount * 3);
     const starCol = new Float32Array(starCount * 3);
+    const starBaseCol = new Float32Array(starCount * 3);
+    const starPhase = new Float32Array(starCount);
+    const starSpeed = new Float32Array(starCount);
     const scTmp = new THREE.Color();
     for (let i = 0; i < starCount; i++) {
       const a = Math.PI + ((i * 0.6180339) % 1) * Math.PI;
-      const elev = (((i * 0.381966) % 1) - 0.5) * 1.25;
-      const r = 6.2 + (i % 5) * 1.05;
+      const elev = (((i * 0.381966) % 1) - 0.5) * 1.28;
+      const r = 6.0 + (i % 6) * 0.96;
       starPos[i * 3]     = Math.cos(a) * Math.cos(elev) * r;
-      starPos[i * 3 + 1] = 5.6 + Math.sin(elev) * r * 0.72;
+      starPos[i * 3 + 1] = 5.6 + Math.sin(elev) * r * 0.74;
       starPos[i * 3 + 2] = -25.2 + Math.sin(a) * Math.cos(elev) * r;
-      scTmp.setHex(i % 4 === 0 ? 0x9be7ff : (i % 7 === 0 ? 0xffe49e : 0xffffff));
-      starCol[i * 3] = scTmp.r; starCol[i * 3 + 1] = scTmp.g; starCol[i * 3 + 2] = scTmp.b;
+      scTmp.setHex(i % 4 === 0 ? 0x9be7ff : (i % 7 === 0 ? 0xffe49e : (i % 11 === 0 ? 0xdcb8ff : 0xffffff)));
+      starCol[i * 3] = starBaseCol[i * 3] = scTmp.r;
+      starCol[i * 3 + 1] = starBaseCol[i * 3 + 1] = scTmp.g;
+      starCol[i * 3 + 2] = starBaseCol[i * 3 + 2] = scTmp.b;
+      starPhase[i] = (i * 1.93) % (Math.PI * 2);
+      starSpeed[i] = 1.4 + (i % 7) * 0.55;
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+    const starColAttr = new THREE.BufferAttribute(starCol, 3);
+    starGeo.setAttribute('color', starColAttr);
     const stars = new THREE.Points(
       starGeo,
-      new THREE.PointsMaterial({ size: 0.14, vertexColors: true, transparent: true, opacity: 0.92, fog: false })
+      new THREE.PointsMaterial({
+        size: 0.22, map: particleGlowTex, vertexColors: true,
+        transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      })
     );
     scene.add(stars);
     animState.starPoints = stars;
+    animState.starTwinkleData = { attr: starColAttr, base: starBaseCol, phase: starPhase, speed: starSpeed, count: starCount };
+
+    // Bright twinkling hero star flares inside Beyond Reality cosmos
+    const heroCount = 48;
+    const heroPos = new Float32Array(heroCount * 3);
+    const heroCol = new Float32Array(heroCount * 3);
+    const heroBase = new Float32Array(heroCount * 3);
+    const heroPhase = new Float32Array(heroCount);
+    const heroSpeed = new Float32Array(heroCount);
+    for (let i = 0; i < heroCount; i++) {
+      const a = Math.PI + ((i * 0.754877) % 1) * Math.PI;
+      const elev = (((i * 0.56984) % 1) - 0.5) * 1.15;
+      const r = 7.4 + (i % 4) * 0.9;
+      heroPos[i * 3]     = Math.cos(a) * Math.cos(elev) * r;
+      heroPos[i * 3 + 1] = 5.7 + Math.sin(elev) * r * 0.72;
+      heroPos[i * 3 + 2] = -25.4 + Math.sin(a) * Math.cos(elev) * r;
+      scTmp.setHex(i % 3 === 0 ? 0xbdf0ff : (i % 3 === 1 ? 0xffe9a8 : 0xe4c8ff));
+      heroCol[i * 3] = heroBase[i * 3] = scTmp.r;
+      heroCol[i * 3 + 1] = heroBase[i * 3 + 1] = scTmp.g;
+      heroCol[i * 3 + 2] = heroBase[i * 3 + 2] = scTmp.b;
+      heroPhase[i] = i * 1.37;
+      heroSpeed[i] = 2.0 + (i % 5) * 0.65;
+    }
+    const heroGeo = new THREE.BufferGeometry();
+    heroGeo.setAttribute('position', new THREE.BufferAttribute(heroPos, 3));
+    const heroColAttr = new THREE.BufferAttribute(heroCol, 3);
+    heroGeo.setAttribute('color', heroColAttr);
+    const heroStars = new THREE.Points(
+      heroGeo,
+      new THREE.PointsMaterial({
+        size: 0.62, map: starFlareTex, vertexColors: true,
+        transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      })
+    );
+    scene.add(heroStars);
+    animState.heroStarPoints = { points: heroStars, attr: heroColAttr, base: heroBase, phase: heroPhase, speed: heroSpeed, count: heroCount };
 
     // Ringed Planet + Companion Moon visible through Cosmic Window
     const planetGroup = new THREE.Group();
@@ -4032,6 +5034,18 @@
     scene.add(mainKnot);
     interactiveObjects.push(mainKnot);
     animState.floatingKnots.push({ mesh: mainKnot, baseY: knotSpec.pos.y, amp: 0.28, speed: 0.85, rot: 0.32 });
+
+    // Soft golden downward spotlight cone illuminating the Golden Torus Knot
+    const knotBeamTex = makeVerticalGradientTex('rgba(255, 224, 146, 0.24)', 'rgba(255, 214, 128, 0.08)', 'rgba(255, 200, 110, 0.0)', 16, 128);
+    const knotBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.65, 2.55, 10.6, 24, 1, true),
+      new THREE.MeshBasicMaterial({
+        map: knotBeamTex, transparent: true, opacity: 0.72,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      })
+    );
+    knotBeam.position.set(0, 5.6, -19.2);
+    scene.add(knotBeam);
 
     // Tiered dark obsidian & gleaming gold levitation dais beneath central torus knot
     const dais = new THREE.Mesh(new THREE.CylinderGeometry(1.92, 2.08, 0.16, 36), OBJ_MATS.dark);
@@ -4112,12 +5126,27 @@
       }
       circleColliders.push({ x: px, z: pz, r: 0.45 });
     }
-    // Central sky-basin: shallow reflective disc + levitating gold ring (animated via floatingKnots)
+    // Central sky-basin: shallow reflective disc + animated ripple rings + levitating gold ring
     const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 0.22, 28), OBJ_MATS.dark);
     basin.position.set(cx + 0.6, 0.25, cz); scene.add(basin);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(0.78, 28),
-      new THREE.MeshStandardMaterial({ color: 0x49d5ff, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.75, envMapIntensity: 1.2 }));
-    water.rotation.x = -Math.PI / 2; water.position.set(cx + 0.6, 0.37, cz); scene.add(water);
+    const basinGoldLip = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.032, 8, 32), MATS.goldAccent);
+    basinGoldLip.rotation.x = Math.PI / 2; basinGoldLip.position.set(cx + 0.6, 0.36, cz); scene.add(basinGoldLip);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(0.80, 32), MATS.water);
+    water.rotation.x = -Math.PI / 2; water.position.set(cx + 0.6, 0.365, cz); scene.add(water);
+    for (let rIdx = 0; rIdx < 2; rIdx++) {
+      const sRip = new THREE.Mesh(
+        new THREE.RingGeometry(0.24, 0.30, 32),
+        new THREE.MeshBasicMaterial({
+          color: 0xe6fbff, transparent: true, opacity: 0.45, side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        })
+      );
+      sRip.rotation.x = -Math.PI / 2;
+      sRip.position.set(cx + 0.6, 0.375 + rIdx * 0.002, cz);
+      scene.add(sRip);
+      animState.skyWaterRings.push({ mesh: sRip, phaseOffset: rIdx * 0.5 });
+    }
+    addFloorSheen(cx, 0.148, cz, 5.4, 5.4, warmFloorSheenTex, 0.34);
     const skyRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 8, 40), MATS.goldAccent);
     skyRing.position.set(cx + 0.6, 1.7, cz); skyRing.rotation.x = Math.PI / 2.4; scene.add(skyRing);
     const skySpec = WORLD_MANIFEST.exhibits.sculptures[2];
@@ -4139,6 +5168,116 @@
     addCaptionStand(cx - 1.9, cz - 2.2, -0.9, 'AREA 06', 'SKY GARDEN', 'PLANET GENESIS — PHASE 1', 'MUSEUM III', false);
   }
 
+  // Lightweight floating light particles (morning fireflies, golden indoor dust motes, mystical chamber sparks)
+  function buildAtmosphericParticles() {
+    let pSeed = 4242;
+    function pRand() {
+      pSeed = (pSeed * 16807) % 2147483647;
+      return (pSeed - 1) / 2147483646;
+    }
+
+    function addParticleField(specs, size, opacity) {
+      const count = specs.length;
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const cTmp = new THREE.Color();
+      const base = [];
+      for (let i = 0; i < count; i++) {
+        const s = specs[i];
+        pos[i * 3] = s.x;
+        pos[i * 3 + 1] = s.y;
+        pos[i * 3 + 2] = s.z;
+        cTmp.setHex(s.col);
+        col[i * 3] = cTmp.r;
+        col[i * 3 + 1] = cTmp.g;
+        col[i * 3 + 2] = cTmp.b;
+        base.push({
+          x: s.x, y: s.y, z: s.z,
+          ampX: s.ampX || 0.45, ampY: s.ampY || 0.35, ampZ: s.ampZ || 0.45,
+          speed: s.speed || 0.55, phase: s.phase || i * 1.13
+        });
+      }
+      const geo = new THREE.BufferGeometry();
+      const posAttr = new THREE.BufferAttribute(pos, 3);
+      geo.setAttribute('position', posAttr);
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const mat = new THREE.PointsMaterial({
+        size: size, map: particleGlowTex, vertexColors: true,
+        transparent: true, opacity: opacity,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const pts = new THREE.Points(geo, mat);
+      scene.add(pts);
+      decorObjects.push(pts);
+      animState.particleFields.push({ points: pts, mat: mat, baseOpacity: opacity, posAttr: posAttr, base: base });
+    }
+
+    // 1. Outdoor morning fireflies & sunlit pollen motes over gardens, water & Sky Garden
+    const outdoorSpecs = [];
+    const outCols = [0xffe9a6, 0xfff5d4, 0xbef5d0, 0x9ceeff];
+    for (let i = 0; i < 200; i++) {
+      const ang = pRand() * Math.PI * 2;
+      const rad = 11 + pRand() * 27;
+      const x = Math.cos(ang) * rad;
+      const z = Math.sin(ang) * (rad * 0.88);
+      outdoorSpecs.push({
+        x, y: 0.7 + pRand() * 5.2, z,
+        col: outCols[i % outCols.length],
+        ampX: 0.55 + pRand() * 0.45, ampY: 0.35 + pRand() * 0.40, ampZ: 0.55 + pRand() * 0.45,
+        speed: 0.38 + pRand() * 0.45, phase: pRand() * Math.PI * 2
+      });
+    }
+    addParticleField(outdoorSpecs, 0.28, 0.78);
+
+    // 2. Indoor golden dust motes drifting in Origin Gate, DNA369 oculus beam & Art Gallery
+    const indoorSpecs = [];
+    for (let i = 0; i < 70; i++) {
+      // DNA369 oculus shaft & hall
+      const a = pRand() * Math.PI * 2;
+      const r = pRand() * 6.8;
+      indoorSpecs.push({
+        x: Math.cos(a) * r, y: 0.9 + pRand() * 10.5, z: Math.sin(a) * r,
+        col: i % 3 === 0 ? 0xc2f5ff : 0xffe49e,
+        ampX: 0.28, ampY: 0.42, ampZ: 0.28, speed: 0.32 + pRand() * 0.35, phase: pRand() * Math.PI * 2
+      });
+    }
+    for (let i = 0; i < 45; i++) {
+      // Origin Gate sunlit hall
+      indoorSpecs.push({
+        x: (pRand() * 2 - 1) * 8.4, y: 0.8 + pRand() * 4.4, z: 13.8 + pRand() * 10.4,
+        col: 0xffe8b5, ampX: 0.26, ampY: 0.28, ampZ: 0.26, speed: 0.34 + pRand() * 0.3, phase: pRand() * Math.PI * 2
+      });
+    }
+    for (let i = 0; i < 45; i++) {
+      // Art Gallery warm dust motes
+      indoorSpecs.push({
+        x: -29.0 + pRand() * 14.0, y: 0.9 + pRand() * 4.2, z: (pRand() * 2 - 1) * 7.8,
+        col: 0xffe7ba, ampX: 0.22, ampY: 0.24, ampZ: 0.22, speed: 0.28 + pRand() * 0.25, phase: pRand() * Math.PI * 2
+      });
+    }
+    addParticleField(indoorSpecs, 0.19, 0.68);
+
+    // 3. Mystical ambient energy sparks inside Sound of Life & Beyond Reality
+    const mysticSpecs = [];
+    const soundCols = [0x45d9ff, 0xb874ff, 0xffd56b];
+    for (let i = 0; i < 70; i++) {
+      mysticSpecs.push({
+        x: 15.0 + pRand() * 14.0, y: 0.6 + pRand() * 6.4, z: (pRand() * 2 - 1) * 7.8,
+        col: soundCols[i % soundCols.length],
+        ampX: 0.32, ampY: 0.45, ampZ: 0.32, speed: 0.48 + pRand() * 0.42, phase: pRand() * Math.PI * 2
+      });
+    }
+    const beyondCols = [0xffdb78, 0x8ad8ff, 0xd19eff];
+    for (let i = 0; i < 75; i++) {
+      mysticSpecs.push({
+        x: (pRand() * 2 - 1) * 8.6, y: 0.7 + pRand() * 9.5, z: -24.2 + pRand() * 10.4,
+        col: beyondCols[i % beyondCols.length],
+        ampX: 0.36, ampY: 0.48, ampZ: 0.36, speed: 0.40 + pRand() * 0.38, phase: pRand() * Math.PI * 2
+      });
+    }
+    addParticleField(mysticSpecs, 0.24, 0.76);
+  }
+
   // Build full world from WORLD_MANIFEST
   buildLights();
   buildSky();
@@ -4150,9 +5289,36 @@
   buildCorridors();
   buildArtGallery();
   buildBambooGarden();
+  (function buildCC0Props() {
+    function place(objText, mat, spots) {
+      if (typeof objText !== 'string' || objText.length < 50) return;
+      const tpl = parseOBJ(objText, OBJ_MATS, mat);
+      for (const sp of spots) {
+        const m = tpl.clone();
+        m.scale.setScalar(sp.s || 1);
+        m.position.set(sp.x, sp.y || 0, sp.z);
+        m.rotation.y = sp.ry || 0;
+        scene.add(m);
+      }
+    }
+    place(window.VASE_OBJ, 'brass_vase_01', [
+      { x: -6, z: 6, s: 1.6 }, { x: 6, z: 6, s: 1.6 },
+      { x: -28, z: -6, s: 1.4 }, { x: -16, z: 6, s: 1.4 }
+    ]);
+    place(window.LAMP_OBJ, 'modern_ceiling_lamp_01', [
+      { x: -26, y: 4.6, z: 0, s: 1.2 }, { x: -22, y: 4.6, z: 0, s: 1.2 }, { x: -18, y: 4.6, z: 0, s: 1.2 },
+      { x: 0, y: 4.6, z: 19, s: 1.2 }
+    ]);
+    place(window.PLANT_OBJ, 'potted_plant_04', [
+      { x: -4, z: 23, s: 4 }, { x: 4, z: 23, s: 4 },
+      { x: -8, z: -8, s: 4 }, { x: 8, z: -8, s: 4 },
+      { x: 30, z: 10, s: 4 }, { x: 36, z: 16, s: 4 }
+    ]);
+  })();
   buildSoundOfLife();
   buildBeyondReality();
   buildSkyGarden();
+  buildAtmosphericParticles();
 
   /* ============================================================================
    * 9. PLAYER NAVIGATION, COLLISION & ISLAND EDGE CLAMP
@@ -5658,7 +6824,41 @@
     }
     weSaveMemory();
 
-    // 2. Waterfalls UV scroll, spray mist undulation & water surface caustics drift
+    // 2. Dynamic Area Lighting & Atmosphere Mood (Morning outdoors, warm interiors, dark mystical Sound/Beyond)
+    const isIndoorView = (viewMode === 'first' || viewMode === 'third');
+    let tgtExp = 0.78, tgtHemi = 0.34, tgtSun = 1.12, tgtFill = 0.24;
+    let tgtFogCol = areaMoodState.fogDayColor;
+    if (isIndoorView) {
+      if (WE.areaId === 'sound-of-life') {
+        tgtExp = 0.76; tgtHemi = 0.10; tgtSun = 0.16; tgtFill = 0.08;
+        tgtFogCol = areaMoodState.fogSoundColor;
+      } else if (WE.areaId === 'beyond-reality') {
+        tgtExp = 0.78; tgtHemi = 0.08; tgtSun = 0.14; tgtFill = 0.08;
+        tgtFogCol = areaMoodState.fogBeyondColor;
+      } else if (WE.areaId === 'origin-gate' || WE.areaId === 'dna369-hall' || WE.areaId === 'art-gallery') {
+        tgtExp = 0.80; tgtHemi = 0.28; tgtSun = 0.86; tgtFill = 0.20;
+        tgtFogCol = areaMoodState.fogWarmColor;
+      }
+    }
+    const moodK = 1 - Math.exp(-dt * 2.8);
+    areaMoodState.curExposure += (tgtExp - areaMoodState.curExposure) * moodK;
+    areaMoodState.curHemi += (tgtHemi - areaMoodState.curHemi) * moodK;
+    areaMoodState.curSun += (tgtSun - areaMoodState.curSun) * moodK;
+    areaMoodState.curFill += (tgtFill - areaMoodState.curFill) * moodK;
+    renderer.toneMappingExposure = areaMoodState.curExposure;
+    if (sceneLights.hemi) sceneLights.hemi.intensity = areaMoodState.curHemi;
+    if (sceneLights.sun) sceneLights.sun.intensity = areaMoodState.curSun;
+    if (sceneLights.fill) sceneLights.fill.intensity = areaMoodState.curFill;
+    if (scene.fog) {
+      areaMoodState.tmpFogColor.copy(scene.fog.color).lerp(tgtFogCol, moodK);
+      scene.fog.color.copy(areaMoodState.tmpFogColor);
+    }
+    if (animState.sunCorona) {
+      const sPulse = 1.0 + Math.sin(t * 0.55) * 0.035;
+      animState.sunCorona.scale.set(sPulse, sPulse, 1);
+    }
+
+    // 2b. Waterfalls UV scroll, spray mist undulation, spray droplets & water surface caustics/bump drift
     for (let i = 0; i < animState.waterfalls.length; i++) {
       const wf = animState.waterfalls[i];
       wf.tex.offset.y = (wf.tex.offset.y + dt * wf.speed) % 1;
@@ -5668,52 +6868,108 @@
         const m = animState.waterfallMists[i];
         const pulse = Math.sin(t * 1.15 + m.phase);
         m.mesh.position.y = m.by + pulse * 0.55;
-        const sc = 1.0 + pulse * 0.12;
-        m.mesh.scale.set(m.sx * sc, m.sy * (1.0 + Math.cos(t * 0.9 + m.phase) * 0.1), m.sz * sc);
+        const sc = 1.0 + pulse * 0.14;
+        m.mesh.scale.set(m.sx * sc, m.sy * (1.0 + Math.cos(t * 0.9 + m.phase) * 0.12), m.sz * sc);
+      }
+      for (let i = 0; i < animState.waterfallSprays.length; i++) {
+        const sp = animState.waterfallSprays[i];
+        const arr = sp.attr.array;
+        const meta = sp.meta;
+        for (let k = 0; k < meta.length; k++) {
+          const m = meta[k];
+          const p = (t * m.speed + m.phase) % 1;
+          const out = 0.55 + Math.pow(p, 0.72) * (1.65 + m.spread);
+          arr[k * 3]     = m.bx + m.outX * out + Math.sin(t * 1.8 + k) * 0.16;
+          arr[k * 3 + 1] = 0.25 - p * p * m.maxDrop;
+          arr[k * 3 + 2] = m.bz + m.outZ * out + Math.cos(t * 1.6 + k) * 0.16;
+        }
+        sp.attr.needsUpdate = true;
       }
     }
     if (animState.waterSurfaceTex) {
       animState.waterSurfaceTex.offset.x = (t * 0.025) % 1;
       animState.waterSurfaceTex.offset.y = (t * 0.018) % 1;
     }
+    if (animState.waterBumpTex) {
+      animState.waterBumpTex.offset.x = (-t * 0.032) % 1;
+      animState.waterBumpTex.offset.y = (t * 0.024) % 1;
+    }
 
-    // 3. Drifting sea of clouds + slow cloud-sea horizon rotation
-    if (animState.clouds && WE.detailsVisible) {
-      const cd = animState.cloudData;
-      for (let i = 0; i < cd.length; i++) {
-        const c = cd[i];
-        c.angle += c.speed * dt;
-        const bob = Math.sin(t * 0.38 + c.phase) * 0.55;
-        const billow = 1.0 + Math.sin(t * 0.25 + c.phase * 1.3) * 0.06;
-        animDummy.position.set(Math.cos(c.angle) * c.radius, c.y + bob, Math.sin(c.angle) * c.radius);
-        animDummy.scale.set(c.sx * billow, c.sy * (2.0 - billow), c.sz * billow);
-        animDummy.rotation.set(0, c.angle, 0);
-        animDummy.updateMatrix();
-        animState.clouds.setMatrixAt(i, animDummy.matrix);
+    // 3. Drifting multi-stratum volumetric sea of clouds + parallax cloud-sea horizon discs
+    if (animState.cloudLayers.length > 0 && WE.detailsVisible) {
+      for (let l = 0; l < animState.cloudLayers.length; l++) {
+        const layer = animState.cloudLayers[l];
+        const cd = layer.data;
+        for (let i = 0; i < cd.length; i++) {
+          const c = cd[i];
+          c.angle += c.speed * dt;
+          const bob = Math.sin(t * 0.36 + c.phase) * 0.58;
+          const billow = 1.0 + Math.sin(t * 0.24 + c.phase * 1.3) * 0.065;
+          animDummy.position.set(Math.cos(c.angle) * c.radius, c.y + bob, Math.sin(c.angle) * c.radius);
+          animDummy.scale.set(c.sx * billow, c.sy * (2.0 - billow), c.sz * billow);
+          animDummy.rotation.set(0, c.angle, 0);
+          animDummy.updateMatrix();
+          layer.inst.setMatrixAt(i, animDummy.matrix);
+        }
+        layer.inst.instanceMatrix.needsUpdate = true;
       }
-      animState.clouds.instanceMatrix.needsUpdate = true;
     }
-    if (animState.cloudSeaDisc) {
-      animState.cloudSeaDisc.rotation.z += dt * 0.008;
+    for (let i = 0; i < animState.cloudSeaDiscs.length; i++) {
+      const sd = animState.cloudSeaDiscs[i];
+      sd.mesh.rotation.z += dt * sd.rotSpeed;
     }
 
-    // 4. DNA369 Sculpture slow rotation & dual concentric water ripples
+    // 4. DNA369 Sculpture slow rotation, pulsing luminous aura rings & multi-basin water ripples
     if (animState.dnaSculpture) {
       animState.dnaSculpture.rotation.y += dt * 0.24;
     }
+    for (let i = 0; i < animState.dnaAuraRings.length; i++) {
+      const ar = animState.dnaAuraRings[i];
+      const pulse = 0.5 + 0.5 * Math.sin(t * ar.speed + ar.phase);
+      const sc = 0.94 + pulse * 0.14;
+      ar.mesh.scale.set(sc, sc, 1);
+      ar.mesh.position.y = ar.baseY + Math.sin(t * (ar.speed * 0.7) + ar.phase) * 0.14;
+      ar.mesh.rotation.z += dt * ar.rotSpeed;
+      ar.mat.opacity = 0.30 + pulse * 0.44;
+      ar.haloMat.opacity = 0.07 + pulse * 0.16;
+    }
     for (let i = 0; i < animState.dnaRipples.length; i++) {
       const r = animState.dnaRipples[i];
-      const p = (t * 0.32 + r.phaseOffset) % 1;
-      const sc = 0.85 + p * 1.48;
+      const p = (t * 0.30 + r.phaseOffset) % 1;
+      const sc = 0.80 + p * 1.72;
       r.mesh.scale.set(sc, sc, 1);
-      r.mesh.material.opacity = (1 - p) * 0.44;
+      r.mesh.material.opacity = Math.sin(p * Math.PI) * 0.46;
     }
     for (let i = 0; i < animState.gateWaterRings.length; i++) {
       const r = animState.gateWaterRings[i];
-      const p = (t * 0.26 + r.phaseOffset) % 1;
-      const sc = 0.72 + p * 1.42;
+      const p = (t * 0.25 + r.phaseOffset) % 1;
+      const sc = 0.72 + p * 1.65;
       r.mesh.scale.set(sc, sc, 1);
-      r.mesh.material.opacity = (1 - p) * 0.40;
+      r.mesh.material.opacity = Math.sin(p * Math.PI) * 0.42;
+    }
+    for (let i = 0; i < animState.skyWaterRings.length; i++) {
+      const r = animState.skyWaterRings[i];
+      const p = (t * 0.28 + r.phaseOffset) % 1;
+      const sc = 0.65 + p * 1.85;
+      r.mesh.scale.set(sc, sc, 1);
+      r.mesh.material.opacity = Math.sin(p * Math.PI) * 0.44;
+    }
+
+    // 4b. Floating light particles (fireflies / golden dust motes / mystical sparks)
+    if (WE.detailsVisible && animState.particleFields.length > 0) {
+      for (let f = 0; f < animState.particleFields.length; f++) {
+        const pf = animState.particleFields[f];
+        const arr = pf.posAttr.array;
+        const base = pf.base;
+        for (let i = 0; i < base.length; i++) {
+          const b = base[i];
+          arr[i * 3]     = b.x + Math.sin(t * b.speed + b.phase) * b.ampX;
+          arr[i * 3 + 1] = b.y + Math.sin(t * b.speed * 0.85 + b.phase * 1.3) * b.ampY;
+          arr[i * 3 + 2] = b.z + Math.cos(t * b.speed * 0.92 + b.phase * 0.7) * b.ampZ;
+        }
+        pf.posAttr.needsUpdate = true;
+        pf.mat.opacity = pf.baseOpacity * (0.82 + 0.18 * Math.sin(t * 1.3 + f * 1.7));
+      }
     }
 
     // 5. Sound of Life animated waveform light bars
@@ -5733,7 +6989,7 @@
       animState.soundBars.instanceMatrix.needsUpdate = true;
     }
 
-    // 6. Beyond Reality floating golden torus knots & planet rotation
+    // 6. Beyond Reality floating golden torus knots, planet rotation & twinkling stars
     for (let i = 0; i < animState.floatingKnots.length; i++) {
       const fk = animState.floatingKnots[i];
       fk.mesh.position.y = fk.baseY + Math.sin(t * fk.speed + (fk.phase || 0)) * fk.amp;
@@ -5742,6 +6998,30 @@
     }
     if (animState.planetGroup) {
       animState.planetGroup.rotation.y += dt * 0.06;
+    }
+    if (animState.starTwinkleData) {
+      const td = animState.starTwinkleData;
+      const arr = td.attr.array;
+      const base = td.base;
+      for (let i = 0; i < td.count; i++) {
+        const tw = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(t * td.speed[i] + td.phase[i]));
+        arr[i * 3]     = base[i * 3] * tw;
+        arr[i * 3 + 1] = base[i * 3 + 1] * tw;
+        arr[i * 3 + 2] = base[i * 3 + 2] * tw;
+      }
+      td.attr.needsUpdate = true;
+    }
+    if (animState.heroStarPoints) {
+      const hs = animState.heroStarPoints;
+      const arr = hs.attr.array;
+      const base = hs.base;
+      for (let i = 0; i < hs.count; i++) {
+        const tw = 0.30 + 0.70 * Math.pow(0.5 + 0.5 * Math.sin(t * hs.speed[i] + hs.phase[i]), 2);
+        arr[i * 3]     = base[i * 3] * tw;
+        arr[i * 3 + 1] = base[i * 3 + 1] * tw;
+        arr[i * 3 + 2] = base[i * 3 + 2] * tw;
+      }
+      hs.attr.needsUpdate = true;
     }
 
     renderer.render(scene, camera);
