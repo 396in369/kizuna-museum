@@ -52,6 +52,7 @@ header{display:block}#music{margin-top:12px;padding:8px 12px;font-size:11px}
 <button onclick="this.closest('dialog').close()">閉じる</button></dialog>
 <script src="assets/three.min.js"></script>
 <script src="assets/sculpture.js"></script>
+<script src="assets/bench.js"></script>
 <script>
 'use strict';
 const EXHIBITS = [
@@ -82,33 +83,37 @@ function parseSculpture(obj){
     wood:new THREE.MeshStandardMaterial({color:0x955831,emissive:0x472813}),
     silver:new THREE.MeshStandardMaterial({color:0xd7dde8,metalness:.95,roughness:.2,emissive:0x222831}),
     glow:new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xff9a33,emissiveIntensity:1.6}),
-    glow_blue:new THREE.MeshStandardMaterial({color:0xbfe0ff,emissive:0x4488ff,emissiveIntensity:1.4})
+    glow_blue:new THREE.MeshStandardMaterial({color:0xbfe0ff,emissive:0x4488ff,emissiveIntensity:1.4}),
+    bench:(()=>{const t=new THREE.TextureLoader().load('assets/bench.jpg');return new THREE.MeshStandardMaterial({map:t,emissive:0x888888,emissiveMap:t,roughness:.8})})()
   };
-  const vertices=[null], normals=[null], parts=[];
+  const vertices=[null], normals=[null], uvs=[null], parts=[];
   let part;
   for(const line of obj.split('\n')){
     const [op,...args]=line.trim().split(/\s+/);
     if(op==='o'){
-      part={name:args[0],positions:[],normals:[]};
+      part={name:args[0],positions:[],normals:[],uvs:[]};
       parts.push(part);
     }else if(op==='usemtl') part.material=materials[args[0]];
     else if(op==='v') vertices.push(args.map(Number));
     else if(op==='vn') normals.push(args.map(Number));
+    else if(op==='vt') uvs.push(args.map(Number));
     else if(op==='f'){
       const face=args.map(token=>token.split('/'));
       for(let i=1;i<face.length-1;i++){
-        for(const [v,,vn] of [face[0],face[i],face[i+1]]){
+        for(const [v,vt,vn] of [face[0],face[i],face[i+1]]){
           part.positions.push(...vertices[v]);
           part.normals.push(...normals[vn]);
+          if(vt && uvs[vt]) part.uvs.push(...uvs[vt]);
         }
       }
     }
   }
   const group=new THREE.Group();
-  for(const {name,positions,normals,material} of parts){
+  for(const {name,positions,normals,uvs,material} of parts){
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
     geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+    if(uvs.length) geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
     const mesh=new THREE.Mesh(geometry,material);
     mesh.name=name;
     group.add(mesh);
@@ -128,6 +133,9 @@ const spot=new THREE.SpotLight(0xfff4dd,55,10,Math.PI/3,.55);
 spot.position.set(1.6,3.7,2.1);
 spot.target.position.y=1.1;
 exhibit.add(centerpiece,spot,spot.target);
+const bench=parseSculpture(window.BENCH_OBJ);
+bench.position.set(2.15,0,0.4); bench.rotation.y=2.5;
+exhibit.add(bench,new THREE.AmbientLight(0xfff2e0,1.1));
 const half=4.7, height=3.8, panels=[];
 const cube=new THREE.BoxGeometry();
 function box(parent,x,y,z,w,h,d,color){
