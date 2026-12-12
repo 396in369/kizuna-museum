@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>KIZUNA MUSEUM III — FLOATING ISLAND</title>
 <style>
@@ -17,65 +17,134 @@
   }
   #canvas-wrap {
     position: fixed; inset: 0; width: 100%; height: 100%;
-    cursor: grab;
+    cursor: grab; touch-action: none;
   }
   #canvas-wrap.dragging { cursor: grabbing; }
   #canvas-wrap.hover-item { cursor: pointer; }
   canvas { display: block; width: 100%; height: 100%; }
 
-  /* HUD */
+  /* HUD (Minimal + Safe-Area aware) */
   .hud {
     position: fixed; inset: 0; pointer-events: none; z-index: 10;
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: 14px 16px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
   }
+  .hud.hud-hidden .hud-top,
+  .hud.hud-hidden .hud-bottom,
+  .hud.hud-hidden .floating-panel { display: none !important; }
+  #hud-restore-btn {
+    display: none;
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    z-index: 25;
+    pointer-events: auto;
+    opacity: 0.72;
+  }
+  #hud-restore-btn:hover { opacity: 1; }
+  .hud.hud-hidden #hud-restore-btn { display: inline-flex; }
+
+  /* Dynamic virtual joystick: appears where left half of screen is touched */
+  #joystick {
+    position: fixed;
+    left: 0; top: 0;
+    width: 112px; height: 112px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.72);
+    background: rgba(14,24,40,.32);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 14;
+    transition: opacity 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  #joystick.active {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  #joystick.running {
+    border-color: rgba(73, 213, 255, 0.95);
+    box-shadow: 0 0 18px rgba(73, 213, 255, 0.42);
+  }
+  #joystick-knob {
+    position: absolute; left: 50%; top: 50%;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255,255,255,.86);
+    box-shadow: 0 4px 12px rgba(10, 20, 36, 0.25);
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+  #joystick.running #joystick-knob {
+    background: #8ae4ff;
+  }
+  #joystick .joy-label {
+    position: absolute; inset: auto 0 -20px 0; text-align: center;
+    font-size: 9px; font-weight: 700; letter-spacing: .16em;
+    color: rgba(255,255,255,.92); text-shadow: 0 1px 4px rgba(0,0,0,.45);
+  }
+
   .hud-top {
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
   }
   .brand-card {
     background: rgba(255, 255, 255, 0.78);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.85);
     border-radius: 14px;
-    padding: 10px 15px;
+    padding: 9px 14px;
     box-shadow: 0 8px 28px rgba(15, 35, 65, 0.14);
     pointer-events: auto;
     max-width: 300px;
   }
   .brand-title {
-    font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: #0e1a2b;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #0e1a2b;
     line-height: 1.2;
   }
   .brand-sub {
-    font-size: 10px; letter-spacing: 0.22em; color: #4c6482; margin-top: 2px;
+    font-size: 9.5px; letter-spacing: 0.22em; color: #4c6482; margin-top: 2px;
+  }
+  .brand-nav-row {
+    display: flex; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: wrap;
   }
   .area-pill {
+    appearance: none; border: none; cursor: pointer;
     display: inline-flex; align-items: center; gap: 6px;
-    margin-top: 8px; padding: 4px 10px;
+    padding: 4px 10px;
     border-radius: 999px;
     background: rgba(14, 26, 43, 0.88); color: #f4f8ff;
-    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em;
+    transition: background 0.15s ease;
   }
+  .area-pill:hover { background: rgba(22, 42, 72, 0.96); }
   .area-dot {
     width: 7px; height: 7px; border-radius: 50%; background: #49d5ff;
-    box-shadow: 0 0 8px #49d5ff;
+    box-shadow: 0 0 8px #49d5ff; flex-shrink: 0;
   }
+  .mini-pill-btn {
+    appearance: none; border: 1px solid rgba(14, 26, 43, 0.16);
+    background: rgba(255, 255, 255, 0.72); color: #162942;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+    padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .mini-pill-btn:hover { background: rgba(255, 255, 255, 0.96); }
 
   .hud-right {
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
     pointer-events: auto;
   }
-  .btn-row { display: flex; gap: 8px; align-items: center; }
+  .btn-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
   .hud-btn {
     appearance: none; border: 1px solid rgba(255,255,255,0.85);
     background: rgba(255, 255, 255, 0.8);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    color: #0e1a2b; font-size: 12px; font-weight: 600;
-    padding: 8px 13px; border-radius: 999px;
-    cursor: pointer; letter-spacing: 0.04em;
+    color: #0e1a2b; font-size: 11.5px; font-weight: 600;
+    padding: 7px 12px; border-radius: 999px;
+    cursor: pointer; letter-spacing: 0.03em;
     box-shadow: 0 6px 20px rgba(15, 35, 65, 0.14);
     transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
     white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
   }
   .hud-btn:hover { background: rgba(255,255,255,0.96); }
   .hud-btn:active { transform: scale(0.96); }
@@ -83,20 +152,180 @@
     background: rgba(14, 26, 43, 0.9); color: #ffffff;
     border-color: rgba(73, 213, 255, 0.7);
   }
-
-  .guide-box {
-    background: rgba(14, 22, 36, 0.66);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    color: rgba(244, 248, 255, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 12px;
-    padding: 8px 12px;
-    font-size: 11px; line-height: 1.55;
-    max-width: 255px;
-    pointer-events: auto;
+  .hud-btn.icon-btn {
+    padding: 7px 10px; font-size: 13px; line-height: 1;
   }
-  .guide-box.hidden { display: none; }
-  .guide-box strong { color: #8ae4ff; font-weight: 600; }
+
+  /* Floating Panels (Area Navigation & Settings) */
+  .floating-panel {
+    position: fixed;
+    top: calc(62px + env(safe-area-inset-top, 0px));
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    width: min(310px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-height: calc(100vh - 110px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    background: rgba(15, 23, 38, 0.88);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(160, 210, 255, 0.28);
+    border-radius: 16px;
+    padding: 14px 15px;
+    color: #eef5ff;
+    box-shadow: 0 18px 46px rgba(6, 12, 26, 0.42);
+    pointer-events: auto;
+    z-index: 22;
+    display: none;
+  }
+  .floating-panel.open { display: block; }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 11px; padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .panel-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #8ae4ff;
+    text-transform: uppercase;
+  }
+  .panel-close {
+    appearance: none; border: none; background: rgba(255,255,255,0.12);
+    color: #fff; width: 26px; height: 26px; border-radius: 50%;
+    font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .panel-close:hover { background: rgba(255,255,255,0.24); }
+
+  /* Area Navigation Panel */
+  #nav-panel {
+    left: calc(16px + env(safe-area-inset-left, 0px));
+    right: auto;
+    top: calc(104px + env(safe-area-inset-top, 0px));
+  }
+  .nav-entrance-btn {
+    width: 100%; appearance: none;
+    border: 1px solid rgba(73, 213, 255, 0.45);
+    background: rgba(73, 213, 255, 0.16); color: #eef8ff;
+    border-radius: 10px; padding: 8px 11px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    margin-bottom: 10px; text-align: left;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-entrance-btn:hover { background: rgba(73, 213, 255, 0.28); }
+  .nav-area-list { display: flex; flex-direction: column; gap: 6px; }
+  .nav-area-item {
+    width: 100%; appearance: none;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.06); color: #eef5ff;
+    border-radius: 10px; padding: 8px 10px;
+    font-size: 11.5px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    text-align: left; transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .nav-area-item:hover { background: rgba(255,255,255,0.15); border-color: rgba(138,228,255,0.5); }
+  .nav-area-item.current {
+    background: rgba(73, 213, 255, 0.2);
+    border-color: rgba(73, 213, 255, 0.72);
+  }
+  .nav-area-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .nav-area-tag { font-size: 9.5px; opacity: 0.72; letter-spacing: 0.08em; }
+
+  /* Settings Panel Controls */
+  .setting-row {
+    margin-bottom: 12px;
+  }
+  .setting-row:last-child { margin-bottom: 0; }
+  .setting-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; font-weight: 600; color: rgba(238,245,255,0.92);
+    margin-bottom: 6px;
+  }
+  .setting-val { font-size: 11px; color: #8ae4ff; font-variant-numeric: tabular-nums; }
+  .setting-slider-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .setting-slider-row input[type=range] {
+    flex: 1; accent-color: #49d5ff; cursor: pointer;
+  }
+  .seg-group {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+  }
+  .seg-btn {
+    appearance: none; border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08); color: #dce9fa;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+    padding: 6px 4px; border-radius: 8px; cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .seg-btn:hover { background: rgba(255,255,255,0.16); }
+  .seg-btn.active {
+    background: #49d5ff; color: #091626; border-color: #8ae4ff;
+  }
+  .gfx-meta {
+    margin-top: 5px; font-size: 10px; color: rgba(206, 224, 248, 0.78);
+    font-variant-numeric: tabular-nums;
+  }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .pill-toggle {
+    appearance: none; border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.1); color: #e6f0ff;
+    font-size: 11px; font-weight: 700; padding: 5px 12px;
+    border-radius: 999px; cursor: pointer; min-width: 64px;
+  }
+  .pill-toggle.on {
+    background: #49d5ff; color: #091626; border-color: #8ae4ff;
+  }
+  .panel-actions {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .panel-action-btn {
+    flex: 1; appearance: none; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.09); color: #eef5ff;
+    font-size: 11px; font-weight: 600; padding: 7px 10px;
+    border-radius: 9px; cursor: pointer; white-space: nowrap;
+  }
+  .panel-action-btn:hover { background: rgba(255,255,255,0.18); }
+  .panel-action-btn.danger {
+    border-color: rgba(255, 118, 138, 0.45); color: #ffb3be;
+  }
+  .panel-action-btn.danger:hover { background: rgba(255, 86, 112, 0.22); }
+
+  /* First-visit Guide Overlay (shown once via localStorage) */
+  #first-guide {
+    position: fixed; inset: 0; z-index: 35;
+    background: rgba(8, 16, 30, 0.56);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
+  }
+  #first-guide.open { display: flex; }
+  .guide-card {
+    width: 100%; max-width: 420px;
+    background: rgba(14, 22, 38, 0.94);
+    border: 1px solid rgba(138, 228, 255, 0.35);
+    border-radius: 18px;
+    padding: 20px 22px;
+    color: #eef5ff;
+    box-shadow: 0 22px 60px rgba(4, 10, 24, 0.5);
+  }
+  .guide-card h2 {
+    font-size: 16px; letter-spacing: 0.14em; color: #8ae4ff; margin-bottom: 4px;
+  }
+  .guide-card .guide-sub {
+    font-size: 11px; opacity: 0.72; letter-spacing: 0.1em; margin-bottom: 14px;
+  }
+  .guide-list {
+    list-style: none; display: flex; flex-direction: column; gap: 9px;
+    font-size: 12.5px; line-height: 1.55; margin-bottom: 16px;
+  }
+  .guide-list strong { color: #8ae4ff; font-weight: 700; }
+  .guide-start-btn {
+    width: 100%; appearance: none; border: none;
+    background: linear-gradient(135deg, #38bdf8, #49d5ff);
+    color: #081526; font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+    padding: 11px 16px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 8px 22px rgba(73, 213, 255, 0.32);
+  }
+  .guide-start-btn:hover { filter: brightness(1.06); }
 
   /* Hover tooltip */
   #hover-hint {
@@ -127,24 +356,24 @@
     pointer-events: auto;
   }
 
-  /* Touch / Hold movement pad */
+  /* On-screen hold movement pad */
   .move-pad {
     display: flex; gap: 10px; align-items: center;
     pointer-events: auto;
     margin: 0 auto;
   }
   .move-btn {
-    width: 54px; height: 54px; border-radius: 50%;
+    width: 50px; height: 50px; border-radius: 50%;
     border: 1.5px solid rgba(255, 255, 255, 0.82);
-    background: rgba(14, 24, 40, 0.52);
+    background: rgba(14, 24, 40, 0.48);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    color: #ffffff; font-size: 22px; font-weight: 700;
+    color: #ffffff; font-size: 20px; font-weight: 700;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; touch-action: none;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
     transition: transform 0.1s ease, background 0.12s ease;
   }
-  .move-btn.forward { width: 62px; height: 62px; font-size: 25px; }
+  .move-btn.forward { width: 58px; height: 58px; font-size: 23px; }
   .move-btn.pressed {
     background: rgba(58, 180, 242, 0.85);
     transform: scale(0.94);
@@ -158,7 +387,7 @@
     background: rgba(8, 14, 26, 0.62);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
-    padding: 18px;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
     opacity: 0; pointer-events: none;
     transition: opacity 0.2s ease;
   }
@@ -258,14 +487,18 @@
     to { transform: translateX(100%); }
   }
 
+  @media (orientation: landscape) and (max-height: 500px) {
+    .brand-card { padding: 6px 10px; }
+    .move-btn { width: 42px; height: 42px; }
+    .move-btn.forward { width: 48px; height: 48px; }
+  }
   @media (max-width: 640px) {
-    .hud { padding: 10px 10px 14px; }
-    .brand-card { padding: 8px 11px; max-width: 205px; }
-    .brand-title { font-size: 12px; }
-    .guide-box { font-size: 10px; max-width: 195px; padding: 6px 9px; }
-    .hud-btn { font-size: 11px; padding: 7px 10px; }
+    .hud { padding: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px)); }
+    .brand-card { padding: 7px 10px; max-width: 210px; }
+    .brand-title { font-size: 11.5px; }
+    .hud-btn { font-size: 10.5px; padding: 6px 9px; }
     .spacer-right { display: none; }
-    .hud-bottom { flex-direction: column-reverse; align-items: center; gap: 8px; }
+    .hud-bottom { flex-direction: column-reverse; align-items: center; gap: 6px; }
     .credit { font-size: 10px; padding: 4px 10px; }
   }
 </style>
@@ -282,26 +515,106 @@
 <div id="hover-hint">タップ / クリックして詳細を表示</div>
 
 <div class="hud">
+  <button class="hud-btn" id="hud-restore-btn" type="button">HUD表示 (H)</button>
+
   <div class="hud-top">
     <div class="brand-card">
       <div class="brand-title">KIZUNA MUSEUM III</div>
       <div class="brand-sub">FLOATING ISLAND</div>
-      <div class="area-pill"><span class="area-dot" id="area-dot"></span><span id="area-label">EXTERIOR — FLOATING ISLAND</span></div>
+      <div class="brand-nav-row">
+        <button class="area-pill" id="nav-toggle" type="button" aria-expanded="false" title="エリア一覧から移動">
+          <span class="area-dot" id="area-dot"></span>
+          <span id="area-label">00 EXTERIOR</span>
+          <span style="opacity:.7">▾</span>
+        </button>
+        <button class="mini-pill-btn" id="entrance-quick-btn" type="button" title="入口へ戻る">入口へ</button>
+      </div>
     </div>
 
     <div class="hud-right">
       <div class="btn-row">
         <button class="hud-btn" id="bgm-btn" type="button">♪ BGM（仮）: OFF</button>
-        <button class="hud-btn" id="view-btn" type="button">俯瞰ビュー (V)</button>
-        <button class="hud-btn" id="guide-toggle" type="button">操作ガイド</button>
-      </div>
-      <div class="guide-box" id="guide-box">
-        <div><strong>PC:</strong> WASD / 矢印キー移動・ドラッグ視点</div>
-        <div><strong>スマホ:</strong> 1本指ドラッグ視点・下ボタン長押し移動</div>
-        <div><strong>鑑賞:</strong> 展示作品・音楽パネルをタップ/クリック</div>
+        <button class="hud-btn" id="view-btn" type="button">視点: 一人称 (V)</button>
+        <button class="hud-btn" id="fullscreen-btn" type="button">全画面</button>
+        <button class="hud-btn" id="hud-btn" type="button" title="鑑賞モード (H)">鑑賞</button>
+        <button class="hud-btn icon-btn" id="settings-btn" type="button" aria-label="設定パネル" aria-expanded="false" title="設定">⚙</button>
       </div>
     </div>
   </div>
+
+  <!-- Data-driven Area Navigation Panel -->
+  <div class="floating-panel" id="nav-panel" role="region" aria-label="エリア移動">
+    <div class="panel-header">
+      <span class="panel-title">AREA NAVIGATION</span>
+      <button class="panel-close" id="nav-close" type="button" aria-label="閉じる">×</button>
+    </div>
+    <button class="nav-entrance-btn" id="entrance-btn" type="button">
+      <span>⌂ 入口へ戻る（安全スポーン）</span>
+      <span class="nav-area-tag">SPAWN</span>
+    </button>
+    <div class="nav-area-list" id="nav-area-list"></div>
+  </div>
+
+  <!-- Gear Settings Panel -->
+  <div class="floating-panel" id="settings-panel" role="region" aria-label="設定パネル">
+    <div class="panel-header">
+      <span class="panel-title">WORLD ENGINE SETTINGS</span>
+      <button class="panel-close" id="settings-close" type="button" aria-label="閉じる">×</button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-label">
+        <span>視点感度</span>
+        <span class="setting-val" id="sensitivity-val">1.0x</span>
+      </div>
+      <div class="setting-slider-row">
+        <input id="sensitivity-range" type="range" min="0.3" max="2.5" step="0.1" value="1.0" aria-label="視点感度">
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-label">
+        <span>画質（適応グラフィック）</span>
+        <span class="setting-val" id="quality-label">AUTO</span>
+      </div>
+      <div class="seg-group" id="quality-group" role="group" aria-label="画質設定">
+        <button class="seg-btn active" type="button" data-quality="auto">AUTO</button>
+        <button class="seg-btn" type="button" data-quality="low">LOW</button>
+        <button class="seg-btn" type="button" data-quality="medium">MED</button>
+        <button class="seg-btn" type="button" data-quality="high">HIGH</button>
+      </div>
+      <div class="gfx-meta" id="gfx-status">-- fps · DPR -- · Far --m</div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-label">
+        <span>BGM（仮）音量</span>
+        <span class="setting-val" id="volume-val">70%</span>
+      </div>
+      <div class="setting-slider-row">
+        <button class="pill-toggle" id="mute-btn" type="button" aria-label="ミュート切替" style="min-width:40px;padding:4px 8px;">🔊</button>
+        <input id="volume" type="range" min="0" max="100" value="70" aria-label="BGM音量">
+      </div>
+    </div>
+
+    <div class="setting-row toggle-row">
+      <span class="setting-label" style="margin:0;">環境音（風・水）</span>
+      <button class="pill-toggle" id="env-sound-toggle" type="button">OFF</button>
+    </div>
+
+    <div class="setting-row toggle-row">
+      <span class="setting-label" style="margin:0;">HUD表示（Hキー切替）</span>
+      <button class="pill-toggle on" id="settings-hud-toggle" type="button">ON</button>
+    </div>
+
+    <div class="panel-actions">
+      <button class="panel-action-btn" id="guide-reopen-btn" type="button">操作ガイド</button>
+      <button class="panel-action-btn danger" id="reset-memory" type="button">設定を初期化</button>
+    </div>
+  </div>
+
+  <!-- Dynamic Virtual Joystick (left half touch) -->
+  <div id="joystick" aria-label="仮想ジョイスティック"><div id="joystick-knob"></div><div class="joy-label" id="joy-label">WALK</div></div>
 
   <div class="hud-bottom">
     <div class="credit">Produced by KIZUNA</div>
@@ -311,6 +624,22 @@
       <button class="move-btn" id="btn-right" type="button" aria-label="右旋回">→</button>
     </div>
     <div class="spacer-right"></div>
+  </div>
+</div>
+
+<!-- First-visit Guide (shown once via localStorage) -->
+<div id="first-guide" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="guide-card">
+    <h2>KIZUNA MUSEUM III</h2>
+    <div class="guide-sub">WORLD ENGINE Ω 1.0 — 操作ガイド</div>
+    <ul class="guide-list">
+      <li><strong>PC移動:</strong> WASD / 矢印キー移動・Shiftで走行・ドラッグで視点回転</li>
+      <li><strong>スマホ操作:</strong> 左半分タッチで仮想ジョイスティック出現（深く倒すと走行）・右半分ドラッグで視点（マルチタッチ対応）</li>
+      <li><strong>カメラ (V):</strong> 一人称 → 三人称 → 俯瞰 → 自由鑑賞（ドラッグ回転・ピンチ/ホイール拡大縮小・移動キー平行移動）</li>
+      <li><strong>鑑賞・移動:</strong> 作品タップで詳細表示。左上の現在エリア名から全エリアへ安全移動できます。</li>
+      <li><strong>UI・音:</strong> ⚙設定パネルで感度・画質・音量・環境音を調整。HキーでHUD非表示の鑑賞モードに切替できます。</li>
+    </ul>
+    <button class="guide-start-btn" id="first-guide-close" type="button">探索をはじめる</button>
   </div>
 </div>
 
@@ -341,7 +670,10 @@
    * 1. WORLD MANIFEST (Single source of truth for rooms, exhibits, lights, island)
    * ============================================================================ */
   const WORLD_MANIFEST = {
+    schema: 'kizuna-world-manifest/0.1',
+    access: 'read-only',
     meta: {
+      id: 'kizuna-museum',
       title: 'KIZUNA MUSEUM III',
       subtitle: 'FLOATING ISLAND',
       producer: 'Produced by KIZUNA',
@@ -360,6 +692,85 @@
         { x: 25.2, z: 28.8, yaw: 0.72, width: 5.2, height: 32, speed: 0.55 }
       ]
     },
+    areas: [
+      {
+        id: 'exterior',
+        entity_type: 'area',
+        code: '00 EXTERIOR',
+        title: 'FLOATING ISLAND ENTRANCE',
+        dotColor: '#49d5ff',
+        theme: 'exterior',
+        spawn: { x: 0, z: 33.2, yaw: 0, pitch: 0.04 },
+        sound_profile: 'exterior'
+      },
+      {
+        id: 'origin-gate',
+        entity_type: 'area',
+        code: '01 ORIGIN GATE',
+        title: 'Origin Gate',
+        dotColor: '#49d5ff',
+        bounds: { minX: -10, maxX: 10, minZ: 13, maxZ: 25, h: 6 },
+        theme: 'light',
+        spawn: { x: 0, z: 22.8, yaw: 0, pitch: 0.02 },
+        sound_profile: 'origin-gate'
+      },
+      {
+        id: 'dna369-hall',
+        entity_type: 'area',
+        code: '02 DNA369 HALL',
+        title: 'DNA369 Hall',
+        dotColor: '#ffd166',
+        bounds: { minX: -9, maxX: 9, minZ: -9, maxZ: 9, h: 14 },
+        theme: 'light',
+        spawn: { x: 0, z: 6.8, yaw: 0, pitch: 0.06 },
+        sound_profile: 'dna369-hall'
+      },
+      {
+        id: 'art-gallery',
+        entity_type: 'area',
+        code: '03 ART GALLERY',
+        title: 'Art Gallery',
+        dotColor: '#7ae582',
+        bounds: { minX: -30, maxX: -14, minZ: -9, maxZ: 9, h: 6 },
+        theme: 'light',
+        spawn: { x: -16.2, z: 0, yaw: Math.PI / 2, pitch: 0 },
+        sound_profile: 'art-gallery'
+      },
+      {
+        id: 'sound-of-life',
+        entity_type: 'area',
+        code: '04 SOUND OF LIFE',
+        title: 'Sound of Life',
+        dotColor: '#c77dff',
+        bounds: { minX: 14, maxX: 30, minZ: -9, maxZ: 9, h: 8 },
+        theme: 'dark',
+        spawn: { x: 16.5, z: 0, yaw: -Math.PI / 2, pitch: 0 },
+        sound_profile: 'sound-of-life'
+      },
+      {
+        id: 'beyond-reality',
+        entity_type: 'area',
+        code: '05 BEYOND REALITY',
+        title: 'Beyond Reality',
+        dotColor: '#72efdd',
+        bounds: { minX: -10, maxX: 10, minZ: -25, maxZ: -13, h: 12 },
+        theme: 'cosmos',
+        spawn: { x: 0, z: -15.2, yaw: 0, pitch: 0.05 },
+        sound_profile: 'beyond-reality'
+      },
+      {
+        id: 'sky-garden',
+        entity_type: 'area',
+        code: '06 SKY GARDEN',
+        title: 'Sky Garden',
+        dotColor: '#7ee2a8',
+        center: { x: 33.0, z: 13.0 },
+        radius: 4.6,
+        theme: 'exterior',
+        spawn: { x: 31.2, z: 13.0, yaw: -Math.PI / 2, pitch: 0.02 },
+        sound_profile: 'sky-garden'
+      }
+    ],
     rooms: [
       {
         id: 'origin-gate',
@@ -397,6 +808,21 @@
         theme: 'cosmos'
       }
     ],
+    facilities: [
+      { id: 'facility-entrance-plaza', entity_type: 'facility', kind: 'plaza', title: 'South Entrance Plaza', area: 'exterior', pos: { x: 0, y: 0, z: 33.2 }, commerce: null },
+      { id: 'facility-origin-water-garden', entity_type: 'facility', kind: 'water-feature', title: 'Origin Reflective Water Garden', area: 'origin-gate', pos: { x: 0, y: 0.16, z: 19 }, commerce: null },
+      { id: 'facility-dna369-basin', entity_type: 'facility', kind: 'water-feature', title: 'DNA369 Skylight Water Basin', area: 'dna369-hall', pos: { x: 0, y: 0.34, z: 0 }, commerce: null },
+      { id: 'facility-art-benches', entity_type: 'facility', kind: 'seating', title: 'Art Gallery Viewing Benches', area: 'art-gallery', pos: { x: -22, y: 0.04, z: 0 }, commerce: null },
+      { id: 'facility-bamboo-grove', entity_type: 'facility', kind: 'garden', title: 'Courtyard Bamboo Grove', area: 'exterior', pos: { x: 11.5, y: 0, z: 21 }, commerce: null },
+      { id: 'facility-sky-terrace', entity_type: 'facility', kind: 'terrace', title: 'Sky Garden Observation Terrace', area: 'sky-garden', pos: { x: 33, y: 0.14, z: 13 }, commerce: null }
+    ],
+    products: [],
+    connections: {
+      protocol: 'kizuna-world-connection/0.1',
+      read_only: true,
+      portals: [],
+      neighbors: []
+    },
     corridors: [
       { id: 'corr-south', axis: 'ns', minX: -2.5, maxX: 2.5, minZ: 8.5, maxZ: 13.0, h: 5.0, darkEnd: null },
       { id: 'corr-west',  axis: 'ew', minX: -14.0, maxX: -8.5, minZ: -2.5, maxZ: 2.5, h: 5.0, darkEnd: null },
@@ -523,11 +949,34 @@
           title: 'Beyond Reality — Golden Torus Knot',
           artist: 'KIZUNA PROCEDURAL SCULPTURE',
           room: '05 BEYOND REALITY',
+          area: 'beyond-reality',
           pos: { x: 0, y: 3.4, z: -19.2 },
           desc: '黒曜石の床の上を静かに浮遊する黄金のトーラス結び目彫刻。終わりなき循環と、宇宙窓の彼方に広がる無限の可能性を象徴します。'
+        },
+        {
+          id: 'sky-garden-ring',
+          title: 'Sky Garden — Levitating Horizon Ring',
+          artist: 'PLANET GENESIS PHASE 1',
+          room: '06 SKY GARDEN',
+          area: 'sky-garden',
+          pos: { x: 33.6, y: 1.7, z: 13.0 },
+          desc: '東側テラスの水盤上空に浮遊する黄金のリングモニュメント。雲海と天空の境界を映し出します。'
         }
       ]
     },
+    works: [
+      { id: 'work-art-01', entity_type: 'work', kind: 'visual-art', title: 'KIZUNA ARCHIVE I — Origin Light', creator: 'KIZUNA COLLECTION', area: 'art-gallery', exhibit_id: 'art-01', commerce: null },
+      { id: 'work-art-02', entity_type: 'work', kind: 'visual-art', title: 'KIZUNA ARCHIVE II — Resonance', creator: 'KIZUNA COLLECTION', area: 'art-gallery', exhibit_id: 'art-02', commerce: null },
+      { id: 'work-art-03', entity_type: 'work', kind: 'visual-art', title: 'KIZUNA ARCHIVE III — Horizon', creator: 'KIZUNA COLLECTION', area: 'art-gallery', exhibit_id: 'art-03', commerce: null },
+      { id: 'work-art-04', entity_type: 'work', kind: 'visual-art', title: 'KIZUNA ARCHIVE IV — Transcendence', creator: 'KIZUNA COLLECTION', area: 'art-gallery', exhibit_id: 'art-04', commerce: null },
+      { id: 'work-music-matrix', entity_type: 'work', kind: 'music', title: '△Matrix High', creator: 'DNA369 / WalT･ransHumaN', area: 'sound-of-life', exhibit_id: 'music-matrix', commerce: null },
+      { id: 'work-music-gedatsu', entity_type: 'work', kind: 'music', title: '解脱', creator: 'DNA369 / WalT･ransHumaN', area: 'sound-of-life', exhibit_id: 'music-gedatsu', commerce: null },
+      { id: 'work-music-gravity', entity_type: 'work', kind: 'music', title: 'Love is Gravity', creator: 'DNA369 / WalT･ransHumaN', area: 'sound-of-life', exhibit_id: 'music-gravity', commerce: null },
+      { id: 'work-music-element', entity_type: 'work', kind: 'music', title: 'Element', creator: 'DNA369 / WalT･ransHumaN', area: 'sound-of-life', exhibit_id: 'music-element', commerce: null },
+      { id: 'work-dna369-sculpture', entity_type: 'work', kind: 'sculpture', title: 'DNA369 — Double Helix Monument', creator: 'KIZUNA MUSEUM II CENTERPIECE', area: 'dna369-hall', exhibit_id: 'dna369-sculpture', commerce: null },
+      { id: 'work-beyond-knot', entity_type: 'work', kind: 'sculpture', title: 'Beyond Reality — Golden Torus Knot', creator: 'KIZUNA PROCEDURAL SCULPTURE', area: 'beyond-reality', exhibit_id: 'beyond-knot', commerce: null },
+      { id: 'work-sky-garden-ring', entity_type: 'work', kind: 'sculpture', title: 'Sky Garden — Levitating Horizon Ring', creator: 'PLANET GENESIS PHASE 1', area: 'sky-garden', exhibit_id: 'sky-garden-ring', commerce: null }
+    ],
     lights: {
       hemi: { sky: 0xbcd8f5, ground: 0x7b6a56, intensity: 0.44 },
       sun:  { color: 0xffe8c4, intensity: 1.08, pos: [45, 58, 42] },
@@ -1435,6 +1884,7 @@
   const aabbColliders = [];   // { minX, maxX, minZ, maxZ }
   const circleColliders = []; // { x, z, r }
   const interactiveObjects = []; // meshes with userData.exhibit
+  const decorObjects = [];    // non-essential decorative meshes hidden in LOW quality
   const animState = {
     waterfalls: [],
     waterfallMists: [],
@@ -1983,6 +2433,7 @@
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
     scene.add(inst);
     animState.clouds = inst;
+    decorObjects.push(inst);
 
     // Soft radial-gradient cloud-sea veil far below, rotating slowly
     const seaDisc = new THREE.Mesh(
@@ -2328,6 +2779,7 @@
       rockInst.setMatrixAt(i, dummy.matrix);
     }
     scene.add(rockInst);
+    decorObjects.push(flowerLeafInst, blossomInst, shadInst, shrubInst, grassInst, rockInst);
   }
 
   /* ============================================================================
@@ -2879,6 +3331,8 @@
     );
     dnaHit.position.set(0, 3.1, 0);
     dnaHit.userData.exhibit = {
+      id: scSpec.id,
+      area: 'dna369-hall',
       type: 'sculpture',
       badge: '02 DNA369 HALL — MONUMENT',
       title: scSpec.title,
@@ -3096,6 +3550,8 @@
       const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), artMat);
       canvasMesh.position.z = 0.122;
       canvasMesh.userData.exhibit = {
+        id: art.id,
+        area: 'art-gallery',
         type: 'art',
         badge: '03 ART GALLERY — ARTWORK',
         title: art.title,
@@ -3319,6 +3775,8 @@
       const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), faceMat);
       face.position.z = 0.118;
       face.userData.exhibit = {
+        id: track.id,
+        area: 'sound-of-life',
         type: 'music',
         badge: '04 SOUND OF LIFE — MUSIC',
         title: track.title,
@@ -3562,6 +4020,8 @@
     );
     mainKnot.position.set(knotSpec.pos.x, knotSpec.pos.y, knotSpec.pos.z);
     mainKnot.userData.exhibit = {
+      id: knotSpec.id,
+      area: 'beyond-reality',
       type: 'sculpture',
       badge: '05 BEYOND REALITY — SCULPTURE',
       title: knotSpec.title,
@@ -3660,6 +4120,20 @@
     water.rotation.x = -Math.PI / 2; water.position.set(cx + 0.6, 0.37, cz); scene.add(water);
     const skyRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 8, 40), MATS.goldAccent);
     skyRing.position.set(cx + 0.6, 1.7, cz); skyRing.rotation.x = Math.PI / 2.4; scene.add(skyRing);
+    const skySpec = WORLD_MANIFEST.exhibits.sculptures[2];
+    if (skySpec) {
+      skyRing.userData.exhibit = {
+        id: skySpec.id,
+        area: 'sky-garden',
+        type: 'sculpture',
+        badge: '06 SKY GARDEN — MONUMENT',
+        title: skySpec.title,
+        artist: skySpec.artist,
+        desc: skySpec.desc,
+        dark: false
+      };
+      interactiveObjects.push(skyRing);
+    }
     animState.floatingKnots.push({ mesh: skyRing, baseY: 1.7, amp: 0.14, speed: 0.9, rot: 0.4 });
     circleColliders.push({ x: cx + 0.6, z: cz, r: 0.98 });
     addCaptionStand(cx - 1.9, cz - 2.2, -0.9, 'AREA 06', 'SKY GARDEN', 'PLANET GENESIS — PHASE 1', 'MUSEUM III', false);
@@ -3760,48 +4234,577 @@
     return { x, z };
   }
 
+  function isPositionSafe(x, z) {
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
+    const crx = WORLD_MANIFEST.island.clampRx;
+    const crz = WORLD_MANIFEST.island.clampRz;
+    if ((x / crx) ** 2 + (z / crz) ** 2 > 1.0) return false;
+    const pr = player.radius;
+    for (let i = 0; i < aabbColliders.length; i++) {
+      const b = aabbColliders[i];
+      const cx = Math.max(b.minX, Math.min(x, b.maxX));
+      const cz = Math.max(b.minZ, Math.min(z, b.maxZ));
+      const dx = x - cx, dz = z - cz;
+      if (dx * dx + dz * dz < pr * pr - 1e-4) return false;
+    }
+    for (let i = 0; i < circleColliders.length; i++) {
+      const c = circleColliders[i];
+      const dx = x - c.x, dz = z - c.z;
+      const minR = c.r + pr;
+      if (dx * dx + dz * dz < minR * minR - 1e-4) return false;
+    }
+    return true;
+  }
+
+  // Lightweight stylized player avatar shown in third-person / overview / free camera modes
+  function buildPlayerAvatar() {
+    const grp = new THREE.Group();
+    const baseRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.28, 0.38, 24),
+      new THREE.MeshBasicMaterial({ color: 0x49d5ff, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
+    );
+    baseRing.rotation.x = -Math.PI / 2;
+    baseRing.position.y = 0.04;
+    grp.add(baseRing);
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fc, roughness: 0.35, metalness: 0.15, envMapIntensity: 0.7 });
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 0.96, 16), bodyMat);
+    torso.position.y = 0.74;
+    grp.add(torso);
+
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.028, 8, 20), MATS.goldAccent);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 1.24;
+    grp.add(collar);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 14), bodyMat);
+    head.position.y = 1.50;
+    grp.add(head);
+
+    const visor = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.06, 0.08),
+      new THREE.MeshBasicMaterial({ color: 0x49d5ff })
+    );
+    visor.position.set(0, 1.52, -0.16);
+    grp.add(visor);
+
+    grp.visible = false;
+    scene.add(grp);
+    return grp;
+  }
+  const playerAvatar = buildPlayerAvatar();
+
   /* ============================================================================
-   * 10. CONTROLS: PC (WASD/Arrows + Drag) & MOBILE (1-Finger Drag + Hold Pad)
+   * 10. WORLD ENGINE Ω 1.0: CAMERA (4 MODES), MOVEMENT, UI, NAV, GRAPHICS, MEMORY
    * ============================================================================ */
   const keys = Object.create(null);
-  let viewMode = new URLSearchParams(location.search).get('view') === 'overview' ? 'overview' : 'first';
-  const viewBtn = document.getElementById('view-btn');
-  function syncViewBtn() { if (viewBtn) { viewBtn.textContent = viewMode === 'overview' ? '一人称ビュー (V)' : '俯瞰ビュー (V)'; viewBtn.classList.toggle('active', viewMode === 'overview'); } }
-  function toggleView() { viewMode = viewMode === 'overview' ? 'first' : 'overview'; syncViewBtn(); }
-  if (viewBtn) viewBtn.addEventListener('click', toggleView);
-  syncViewBtn();
   const padState = { left: false, forward: false, right: false };
   let modalOpen = false;
+  let firstGuideOpen = false;
 
+  const CAMERA_MODES = ['first', 'third', 'overview', 'free'];
+  const VIEW_LABELS = {
+    first: '視点: 一人称 (V)',
+    third: '視点: 三人称 (V)',
+    overview: '視点: 俯瞰 (V)',
+    free: '視点: 自由鑑賞 (V)'
+  };
+  const QUALITY_PRESETS = {
+    low:    { dpr: 1.0,  far: 185, fog: 0.0040, details: false, label: 'LOW' },
+    medium: { dpr: 1.35, far: 260, fog: 0.0028, details: true,  label: 'MED' },
+    high:   { dpr: 1.75, far: 340, fog: 0.0022, details: true,  label: 'HIGH' }
+  };
+  const AUTO_QUALITY_STEPS = [
+    { dpr: 1.75, far: 340, fog: 0.0022, details: true },
+    { dpr: 1.45, far: 290, fog: 0.0026, details: true },
+    { dpr: 1.20, far: 240, fog: 0.0031, details: true },
+    { dpr: 1.00, far: 195, fog: 0.0038, details: false }
+  ];
+
+  const DEFAULT_SETTINGS = Object.freeze({
+    sensitivity: 1.0,
+    quality: 'auto',
+    volume: 0.7,
+    muted: false,
+    envSound: false,
+    hud: true
+  });
+
+  const WE = {
+    version: '1.0.0',
+    schema: 'kizuna-world-manifest/0.1',
+    memoryKey: 'kizuna-world-memory',
+    guideKey: 'kizuna-world-guide-seen',
+    memoryVersion: 2,
+    settings: Object.assign({}, DEFAULT_SETTINGS),
+    joy: { x: 0, y: 0, mag: 0, active: false, touchId: null, originX: 0, originY: 0 },
+    freeCam: {
+      pos: new THREE.Vector3(player.x, WORLD_MANIFEST.meta.eyeHeight, player.z),
+      yaw: player.yaw,
+      pitch: player.pitch,
+      initialized: false
+    },
+    fps: 60,
+    frameMs: 16.7,
+    dprCap: 1.75,
+    cameraFar: 340,
+    fogDensity: 0.0022,
+    detailsVisible: true,
+    areaId: 'exterior',
+    areaCode: '00 EXTERIOR',
+    loadBytes: 0,
+    qualityStep: 0,
+    lastSave: 0,
+    lastFpsUi: 0
+  };
+
+  function normalizeQuality(q) {
+    if (q === 'balanced') return 'medium';
+    return ['auto', 'low', 'medium', 'high'].includes(q) ? q : 'auto';
+  }
+
+  function weLoadMemory() {
+    try {
+      const raw = localStorage.getItem(WE.memoryKey);
+      if (!raw) return null;
+      const m = JSON.parse(raw);
+      if (!m || (m.version !== WE.memoryVersion && m.version !== 1)) return null;
+      if (m.settings) {
+        if (Number.isFinite(m.settings.sensitivity)) {
+          WE.settings.sensitivity = Math.max(0.3, Math.min(2.5, Number(m.settings.sensitivity)));
+        }
+        if (m.settings.quality) WE.settings.quality = normalizeQuality(m.settings.quality);
+        if (Number.isFinite(m.settings.volume)) {
+          WE.settings.volume = Math.max(0, Math.min(1, Number(m.settings.volume)));
+        }
+        if (typeof m.settings.muted === 'boolean') WE.settings.muted = m.settings.muted;
+        if (typeof m.settings.envSound === 'boolean') WE.settings.envSound = m.settings.envSound;
+        if (typeof m.settings.hud === 'boolean') WE.settings.hud = m.settings.hud;
+      }
+      return m;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  const _memory = weLoadMemory();
+  const _viewParam = _q.get('view');
+  let viewMode = CAMERA_MODES.includes(_viewParam)
+    ? _viewParam
+    : (_memory && CAMERA_MODES.includes(_memory.viewMode) ? _memory.viewMode : 'first');
+
+  // Restore position safely: if colliding or outside island, fall back to safe world spawn.
+  if (_memory && _memory.player && !Number.isFinite(_px) && !Number.isFinite(_pz)) {
+    const mp = _memory.player;
+    if (isPositionSafe(mp.x, mp.z)) {
+      player.x = mp.x;
+      player.z = mp.z;
+      if (Number.isFinite(mp.yaw)) player.yaw = mp.yaw;
+      if (Number.isFinite(mp.pitch)) player.pitch = Math.max(-1.08, Math.min(1.08, mp.pitch));
+    } else {
+      const sp = WORLD_MANIFEST.meta.spawn;
+      player.x = sp.x;
+      player.z = sp.z;
+      player.yaw = sp.yaw;
+      player.pitch = sp.pitch;
+    }
+  } else if (!isPositionSafe(player.x, player.z)) {
+    const safe = resolveCollisions(player.x, player.z);
+    player.x = safe.x;
+    player.z = safe.z;
+  }
+
+  function weSaveMemory(force) {
+    const now = performance.now();
+    if (!force && now - WE.lastSave < 2500) return;
+    WE.lastSave = now;
+    try {
+      localStorage.setItem(WE.memoryKey, JSON.stringify({
+        version: WE.memoryVersion,
+        savedAt: new Date().toISOString(),
+        viewMode: viewMode,
+        settings: WE.settings,
+        player: { x: player.x, z: player.z, yaw: player.yaw, pitch: player.pitch }
+      }));
+    } catch (_) {}
+  }
+  window.addEventListener('pagehide', () => weSaveMemory(true));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) weSaveMemory(true); });
+
+  // 01 CAMERA: 4 modes with smooth interpolation & posture preservation
+  const viewBtn = document.getElementById('view-btn');
+  const _tmpEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const _tmpVec = new THREE.Vector3();
+
+  function syncViewBtn() {
+    if (!viewBtn) return;
+    viewBtn.textContent = VIEW_LABELS[viewMode] || VIEW_LABELS.first;
+    viewBtn.classList.toggle('active', viewMode !== 'first');
+  }
+
+  function initFreeCamFromCurrentPose() {
+    if (WE._camPos && WE._camQuat) {
+      WE.freeCam.pos.copy(WE._camPos);
+      _tmpEuler.setFromQuaternion(WE._camQuat, 'YXZ');
+      WE.freeCam.yaw = _tmpEuler.y;
+      WE.freeCam.pitch = Math.max(-1.35, Math.min(1.35, _tmpEuler.x));
+    } else {
+      WE.freeCam.pos.set(player.x, WORLD_MANIFEST.meta.eyeHeight, player.z);
+      WE.freeCam.yaw = player.yaw;
+      WE.freeCam.pitch = player.pitch;
+    }
+    WE.freeCam.initialized = true;
+  }
+
+  function setView(mode, silent) {
+    if (!CAMERA_MODES.includes(mode)) return;
+    if (mode === 'free') {
+      initFreeCamFromCurrentPose();
+    }
+    viewMode = mode;
+    syncViewBtn();
+    if (!silent) weSaveMemory(true);
+  }
+
+  function toggleView() {
+    const next = CAMERA_MODES[(CAMERA_MODES.indexOf(viewMode) + 1) % CAMERA_MODES.length];
+    setView(next);
+  }
+
+  if (viewBtn) viewBtn.addEventListener('click', toggleView);
+  syncViewBtn();
+
+  function clampFreeCamPos(pos) {
+    pos.y = Math.max(0.7, Math.min(58, pos.y));
+    const maxR = 72;
+    const r = Math.hypot(pos.x, pos.z);
+    if (r > maxR) {
+      pos.x = (pos.x / r) * maxR;
+      pos.z = (pos.z / r) * maxR;
+    }
+  }
+
+  function zoomFreeCam(amount) {
+    if (viewMode !== 'free') return;
+    const dir = _tmpVec.set(0, 0, -1).applyEuler(new THREE.Euler(WE.freeCam.pitch, WE.freeCam.yaw, 0, 'YXZ'));
+    WE.freeCam.pos.addScaledVector(dir, amount);
+    clampFreeCamPos(WE.freeCam.pos);
+  }
+
+  // 05 ADAPTIVE GRAPHICS: AUTO / LOW / MEDIUM / HIGH
+  function getActiveGraphicsConfig() {
+    if (WE.settings.quality === 'auto') {
+      return AUTO_QUALITY_STEPS[Math.max(0, Math.min(AUTO_QUALITY_STEPS.length - 1, WE.qualityStep))];
+    }
+    return QUALITY_PRESETS[WE.settings.quality] || QUALITY_PRESETS.high;
+  }
+
+  function syncSettingsUI() {
+    const sensRange = document.getElementById('sensitivity-range');
+    const sensVal = document.getElementById('sensitivity-val');
+    if (sensRange) sensRange.value = WE.settings.sensitivity.toFixed(1);
+    if (sensVal) sensVal.textContent = WE.settings.sensitivity.toFixed(1) + 'x';
+
+    const qLabel = document.getElementById('quality-label');
+    if (qLabel) {
+      qLabel.textContent = WE.settings.quality === 'auto'
+        ? 'AUTO (L' + (WE.qualityStep + 1) + ')'
+        : (QUALITY_PRESETS[WE.settings.quality] ? QUALITY_PRESETS[WE.settings.quality].label : 'HIGH');
+    }
+    document.querySelectorAll('#quality-group .seg-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.quality === WE.settings.quality);
+    });
+
+    const volRange = document.getElementById('volume');
+    const volVal = document.getElementById('volume-val');
+    if (volRange) volRange.value = String(Math.round(WE.settings.volume * 100));
+    if (volVal) volVal.textContent = WE.settings.muted ? 'MUTE' : (Math.round(WE.settings.volume * 100) + '%');
+
+    const muteBtn = document.getElementById('mute-btn');
+    if (muteBtn) {
+      muteBtn.textContent = WE.settings.muted ? '🔇' : '🔊';
+      muteBtn.classList.toggle('on', !WE.settings.muted);
+    }
+
+    const envBtn = document.getElementById('env-sound-toggle');
+    if (envBtn) {
+      const on = WE.settings.envSound;
+      envBtn.textContent = on ? 'ON' : 'OFF';
+      envBtn.classList.toggle('on', on);
+    }
+
+    const hudSetBtn = document.getElementById('settings-hud-toggle');
+    if (hudSetBtn) {
+      hudSetBtn.textContent = WE.settings.hud ? 'ON' : 'OFF';
+      hudSetBtn.classList.toggle('on', WE.settings.hud);
+    }
+  }
+
+  function weApplyQuality() {
+    const cfg = getActiveGraphicsConfig();
+    WE.dprCap = cfg.dpr;
+    WE.cameraFar = cfg.far;
+    WE.fogDensity = cfg.fog;
+    WE.detailsVisible = cfg.details;
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cfg.dpr));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    if (camera.far !== cfg.far) {
+      camera.far = cfg.far;
+      camera.updateProjectionMatrix();
+    }
+    if (scene.fog) {
+      scene.fog.density = cfg.fog;
+    }
+    for (let i = 0; i < decorObjects.length; i++) {
+      if (decorObjects[i]) decorObjects[i].visible = cfg.details;
+    }
+    for (let i = 0; i < animState.waterfallMists.length; i++) {
+      if (animState.waterfallMists[i] && animState.waterfallMists[i].mesh) {
+        animState.waterfallMists[i].mesh.visible = cfg.details;
+      }
+    }
+    syncSettingsUI();
+  }
+
+  function weSetQuality(q) {
+    WE.settings.quality = normalizeQuality(q);
+    WE.qualityStep = 0;
+    WE._slowFrames = 0;
+    WE._fastFrames = 0;
+    weApplyQuality();
+    weSaveMemory(true);
+  }
+
+  function weCycleQuality() {
+    const order = ['auto', 'low', 'medium', 'high'];
+    const next = order[(order.indexOf(WE.settings.quality) + 1) % order.length];
+    weSetQuality(next);
+  }
+
+  // 04 NAVIGATION: Data-driven area list, safe teleport & return to entrance
+  function teleportToPose(sp) {
+    const safe = isPositionSafe(sp.x, sp.z) ? { x: sp.x, z: sp.z } : resolveCollisions(sp.x, sp.z);
+    player.x = safe.x;
+    player.z = safe.z;
+    player.yaw = Number.isFinite(sp.yaw) ? sp.yaw : 0;
+    player.pitch = Number.isFinite(sp.pitch) ? sp.pitch : 0.02;
+    if (viewMode === 'free') {
+      WE.freeCam.pos.set(player.x, WORLD_MANIFEST.meta.eyeHeight, player.z);
+      WE.freeCam.yaw = player.yaw;
+      WE.freeCam.pitch = player.pitch;
+    }
+    updateAreaIndicator();
+    weSaveMemory(true);
+  }
+
+  function teleportToArea(areaId) {
+    const area = WORLD_MANIFEST.areas.find((a) => a.id === areaId);
+    if (!area || !area.spawn) return false;
+    teleportToPose(area.spawn);
+    closeFloatingPanels();
+    return true;
+  }
+
+  function weGoEntrance() {
+    teleportToPose(WORLD_MANIFEST.meta.spawn);
+    closeFloatingPanels();
+  }
+
+  // 02 MOVEMENT: Dynamic left-half touch virtual joystick + right-half drag look + multi-touch + pinch zoom
+  const joyEl = document.getElementById('joystick');
+  const joyKnobEl = document.getElementById('joystick-knob');
+  const joyLabelEl = document.getElementById('joy-label');
+  const JOY_MAX_RADIUS = 52;
+
+  function resetJoystick() {
+    WE.joy.active = false;
+    WE.joy.touchId = null;
+    WE.joy.x = 0;
+    WE.joy.y = 0;
+    WE.joy.mag = 0;
+    if (joyEl) {
+      joyEl.classList.remove('active', 'running');
+    }
+    if (joyKnobEl) {
+      joyKnobEl.style.transform = 'translate(-50%, -50%)';
+    }
+    if (joyLabelEl) {
+      joyLabelEl.textContent = 'WALK';
+    }
+  }
+
+  function updateJoystickFromClient(clientX, clientY) {
+    let dx = (clientX - WE.joy.originX) / JOY_MAX_RADIUS;
+    let dy = (clientY - WE.joy.originY) / JOY_MAX_RADIUS;
+    const rawLen = Math.hypot(dx, dy);
+    if (rawLen > 1) {
+      dx /= rawLen;
+      dy /= rawLen;
+    }
+    const mag = Math.min(1, rawLen);
+    if (mag < 0.10) {
+      WE.joy.x = 0;
+      WE.joy.y = 0;
+      WE.joy.mag = 0;
+    } else {
+      WE.joy.x = dx;
+      WE.joy.y = dy;
+      WE.joy.mag = mag;
+    }
+    const running = WE.joy.mag > 0.72;
+    if (joyEl) joyEl.classList.toggle('running', running);
+    if (joyKnobEl) {
+      joyKnobEl.style.transform = 'translate(calc(-50% + ' + (WE.joy.x * 32) + 'px), calc(-50% + ' + (WE.joy.y * 32) + 'px))';
+    }
+    if (joyLabelEl) joyLabelEl.textContent = running ? 'RUN' : 'WALK';
+  }
+
+  // Touch multi-touch state on canvas (left half = dynamic joystick, right half = look, 2-finger pinch in free mode)
+  const lookTouch = { active: false, id: null, downX: 0, downY: 0, lastX: 0, lastY: 0, downTime: 0, movedDist: 0 };
+  let pinchPrevDist = null;
+
+  function applyLookDelta(dx, dy, baseSens) {
+    const sens = baseSens * WE.settings.sensitivity;
+    if (viewMode === 'free') {
+      WE.freeCam.yaw += dx * sens;
+      WE.freeCam.pitch = Math.max(-1.35, Math.min(1.35, WE.freeCam.pitch + dy * sens));
+    } else {
+      player.yaw += dx * sens;
+      player.pitch = Math.max(-1.08, Math.min(1.08, player.pitch + dy * sens));
+    }
+  }
+
+  container.addEventListener('touchstart', (e) => {
+    if (modalOpen || firstGuideOpen) return;
+    if (e.cancelable) e.preventDefault();
+
+    // Free camera 2-finger pinch zoom
+    if (viewMode === 'free' && e.touches.length === 2) {
+      const a = e.touches[0], b = e.touches[1];
+      pinchPrevDist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      resetJoystick();
+      lookTouch.active = false;
+      lookTouch.id = null;
+      return;
+    }
+
+    const halfW = window.innerWidth * 0.5;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i];
+      if (t.clientX < halfW && !WE.joy.active) {
+        const clampedX = Math.max(66, Math.min(halfW - 20, t.clientX));
+        const clampedY = Math.max(90, Math.min(window.innerHeight - 86, t.clientY));
+        WE.joy.active = true;
+        WE.joy.touchId = t.identifier;
+        WE.joy.originX = clampedX;
+        WE.joy.originY = clampedY;
+        if (joyEl) {
+          joyEl.style.left = clampedX + 'px';
+          joyEl.style.top = clampedY + 'px';
+          joyEl.classList.add('active');
+        }
+        updateJoystickFromClient(t.clientX, t.clientY);
+      } else if (!lookTouch.active) {
+        lookTouch.active = true;
+        lookTouch.id = t.identifier;
+        lookTouch.downX = lookTouch.lastX = t.clientX;
+        lookTouch.downY = lookTouch.lastY = t.clientY;
+        lookTouch.downTime = performance.now();
+        lookTouch.movedDist = 0;
+      }
+    }
+  }, { passive: false });
+
+  container.addEventListener('touchmove', (e) => {
+    if (modalOpen || firstGuideOpen) return;
+    if (e.cancelable) e.preventDefault();
+
+    if (viewMode === 'free' && e.touches.length === 2 && pinchPrevDist !== null) {
+      const a = e.touches[0], b = e.touches[1];
+      const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      const delta = dist - pinchPrevDist;
+      pinchPrevDist = dist;
+      zoomFreeCam(delta * 0.045);
+      return;
+    }
+
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i];
+      if (WE.joy.active && t.identifier === WE.joy.touchId) {
+        updateJoystickFromClient(t.clientX, t.clientY);
+      } else if (lookTouch.active && t.identifier === lookTouch.id) {
+        const dx = t.clientX - lookTouch.lastX;
+        const dy = t.clientY - lookTouch.lastY;
+        lookTouch.lastX = t.clientX;
+        lookTouch.lastY = t.clientY;
+        lookTouch.movedDist += Math.hypot(dx, dy);
+        applyLookDelta(dx, dy, 0.0046);
+      }
+    }
+  }, { passive: false });
+
+  function handleTouchEnd(e) {
+    if (e.touches.length < 2) pinchPrevDist = null;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i];
+      if (WE.joy.active && t.identifier === WE.joy.touchId) {
+        resetJoystick();
+      } else if (lookTouch.active && t.identifier === lookTouch.id) {
+        const elapsed = performance.now() - lookTouch.downTime;
+        const dist = lookTouch.movedDist;
+        lookTouch.active = false;
+        lookTouch.id = null;
+        if (dist < 10 && elapsed < 420 && !modalOpen && !firstGuideOpen) {
+          const hit = pickExhibit(t.clientX, t.clientY);
+          if (hit) openModal(hit);
+        }
+      }
+    }
+  }
+  container.addEventListener('touchend', handleTouchEnd, { passive: false });
+  container.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+
+  // Keyboard shortcuts & movement
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && modalOpen) { closeModal(); return; }
+    if (e.code === 'Escape') {
+      if (modalOpen) { closeModal(); return; }
+      if (firstGuideOpen) { closeFirstGuide(); return; }
+      closeFloatingPanels();
+      return;
+    }
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.code === 'KeyV' && !e.repeat) toggleView();
+    if (e.code === 'KeyH' && !e.repeat) toggleHud();
     keys[e.code] = true;
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
   window.addEventListener('blur', () => {
     for (const k in keys) keys[k] = false;
     padState.left = padState.forward = padState.right = false;
+    resetJoystick();
   });
 
-  // Pointer drag look + tap/click raycast on canvas
+  // Mouse/Pen drag look + wheel zoom (free mode) + hover/click raycast
   const raycaster = new THREE.Raycaster();
   const pointerNDC = new THREE.Vector2();
   const hoverHint = document.getElementById('hover-hint');
 
   let dragActive = false;
   let dragPointerId = null;
-  let downX = 0, downY = 0, downTime = 0;
+  let downTime = 0;
   let lastX = 0, lastY = 0;
   let movedDist = 0;
 
   container.addEventListener('pointerdown', (e) => {
-    if (modalOpen) return;
+    if (e.pointerType === 'touch') return; // Handled by touch* multi-touch handler
+    if (modalOpen || firstGuideOpen) return;
     if (dragActive) return;
     dragActive = true;
     dragPointerId = e.pointerId;
-    downX = lastX = e.clientX;
-    downY = lastY = e.clientY;
+    lastX = e.clientX;
+    lastY = e.clientY;
     downTime = performance.now();
     movedDist = 0;
     container.classList.add('dragging');
@@ -3809,19 +4812,16 @@
   });
 
   container.addEventListener('pointermove', (e) => {
-    if (modalOpen) return;
+    if (e.pointerType === 'touch') return;
+    if (modalOpen || firstGuideOpen) return;
     if (dragActive && e.pointerId === dragPointerId) {
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
       movedDist += Math.hypot(dx, dy);
-
-      const sens = e.pointerType === 'touch' ? 0.0046 : 0.0034;
-      player.yaw += dx * sens;
-      player.pitch = Math.max(-1.08, Math.min(1.08, player.pitch + dy * sens));
+      applyLookDelta(dx, dy, 0.0034);
     } else if (e.pointerType === 'mouse') {
-      // Hover detection for interactive exhibits
       const hit = pickExhibit(e.clientX, e.clientY);
       if (hit) {
         container.classList.add('hover-item');
@@ -3835,6 +4835,7 @@
   });
 
   function endDrag(e) {
+    if (e.pointerType === 'touch') return;
     if (!dragActive || e.pointerId !== dragPointerId) return;
     dragActive = false;
     dragPointerId = null;
@@ -3842,7 +4843,7 @@
     try { container.releasePointerCapture(e.pointerId); } catch (_) {}
 
     const elapsed = performance.now() - downTime;
-    if (movedDist < 9 && elapsed < 420 && !modalOpen) {
+    if (movedDist < 9 && elapsed < 420 && !modalOpen && !firstGuideOpen) {
       const hit = pickExhibit(e.clientX, e.clientY);
       if (hit) openModal(hit);
     }
@@ -3850,19 +4851,28 @@
   container.addEventListener('pointerup', endDrag);
   container.addEventListener('pointercancel', endDrag);
 
+  container.addEventListener('wheel', (e) => {
+    if (modalOpen || firstGuideOpen) return;
+    if (viewMode === 'free') {
+      e.preventDefault();
+      zoomFreeCam(-Math.sign(e.deltaY) * 1.45);
+    }
+  }, { passive: false });
+
   function pickExhibit(clientX, clientY) {
     pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
     pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(pointerNDC, camera);
     const hits = raycaster.intersectObjects(interactiveObjects, false);
-    if (hits.length > 0 && hits[0].distance < 22) {
+    if (hits.length > 0 && hits[0].distance < 26) {
       return hits[0].object.userData.exhibit;
     }
     return null;
   }
 
-  // Mobile / On-screen hold movement buttons (← ↑ →)
+  // On-screen hold movement buttons (← ↑ →)
   function bindHoldButton(el, keyName) {
+    if (!el) return;
     const onDown = (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -3889,7 +4899,7 @@
   bindHoldButton(document.getElementById('btn-right'), 'right');
 
   /* ============================================================================
-   * 11. DETAIL POPUP MODAL & HUD AREA DETECTOR
+   * 11. DETAIL POPUP MODAL, IMMERSIVE UI, SETTINGS PANEL & DATA-DRIVEN NAVIGATION
    * ============================================================================ */
   const modalBackdrop = document.getElementById('modal-backdrop');
   const modalCard = document.getElementById('modal-card');
@@ -3904,6 +4914,7 @@
   function openModal(exhibit) {
     modalOpen = true;
     hoverHint.classList.remove('show');
+    closeFloatingPanels();
     modalCard.classList.toggle('dark-theme', !!exhibit.dark);
     modalBadge.textContent = exhibit.badge || 'EXHIBIT';
     modalTitle.textContent = exhibit.title;
@@ -3949,137 +4960,545 @@
     if (e.target === modalBackdrop) closeModal();
   });
 
-  // Guide toggle
-  const guideBox = document.getElementById('guide-box');
-  document.getElementById('guide-toggle').addEventListener('click', () => {
-    guideBox.classList.toggle('hidden');
+  // Panels: Navigation & Gear Settings
+  const navPanel = document.getElementById('nav-panel');
+  const navToggle = document.getElementById('nav-toggle');
+  const navClose = document.getElementById('nav-close');
+  const navAreaList = document.getElementById('nav-area-list');
+  const settingsPanel = document.getElementById('settings-panel');
+  const settingsBtn = document.getElementById('settings-btn');
+  const settingsClose = document.getElementById('settings-close');
+
+  function closeFloatingPanels() {
+    if (navPanel) navPanel.classList.remove('open');
+    if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+    if (settingsPanel) settingsPanel.classList.remove('open');
+    if (settingsBtn) {
+      settingsBtn.classList.remove('active');
+      settingsBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  if (navToggle) {
+    navToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !navPanel.classList.contains('open');
+      closeFloatingPanels();
+      if (willOpen) {
+        navPanel.classList.add('open');
+        navToggle.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
+  if (navClose) navClose.addEventListener('click', closeFloatingPanels);
+
+  if (settingsBtn) {
+    settingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !settingsPanel.classList.contains('open');
+      closeFloatingPanels();
+      if (willOpen) {
+        settingsPanel.classList.add('open');
+        settingsBtn.classList.add('active');
+        settingsBtn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
+  if (settingsClose) settingsClose.addEventListener('click', closeFloatingPanels);
+
+  // Build Area Navigation Buttons strictly from WORLD_MANIFEST.areas
+  function renderAreaNav() {
+    if (!navAreaList) return;
+    navAreaList.innerHTML = '';
+    WORLD_MANIFEST.areas.forEach((area) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-area-item';
+      btn.dataset.areaId = area.id;
+
+      const left = document.createElement('span');
+      left.className = 'nav-area-left';
+      const dot = document.createElement('span');
+      dot.className = 'area-dot';
+      dot.style.background = area.dotColor || '#49d5ff';
+      dot.style.boxShadow = '0 0 8px ' + (area.dotColor || '#49d5ff');
+      const label = document.createElement('span');
+      label.textContent = area.code;
+      left.appendChild(dot);
+      left.appendChild(label);
+
+      const tag = document.createElement('span');
+      tag.className = 'nav-area-tag';
+      tag.textContent = '移動 →';
+
+      btn.appendChild(left);
+      btn.appendChild(tag);
+      btn.addEventListener('click', () => teleportToArea(area.id));
+      navAreaList.appendChild(btn);
+    });
+  }
+  renderAreaNav();
+
+  // HUD Appreciation Mode Toggle
+  const hudEl = document.querySelector('.hud');
+  const hudBtn = document.getElementById('hud-btn');
+  const hudRestoreBtn = document.getElementById('hud-restore-btn');
+  const settingsHudToggle = document.getElementById('settings-hud-toggle');
+
+  function applyHudVisibility(save) {
+    if (hudEl) hudEl.classList.toggle('hud-hidden', !WE.settings.hud);
+    if (hudBtn) hudBtn.classList.toggle('active', !WE.settings.hud);
+    if (!WE.settings.hud) closeFloatingPanels();
+    syncSettingsUI();
+    if (save) weSaveMemory(true);
+  }
+  function toggleHud() {
+    WE.settings.hud = !WE.settings.hud;
+    applyHudVisibility(true);
+  }
+  if (hudBtn) hudBtn.addEventListener('click', toggleHud);
+  if (hudRestoreBtn) hudRestoreBtn.addEventListener('click', toggleHud);
+  if (settingsHudToggle) settingsHudToggle.addEventListener('click', toggleHud);
+  applyHudVisibility(false);
+
+  // Return to entrance buttons
+  const entranceBtn = document.getElementById('entrance-btn');
+  const entranceQuickBtn = document.getElementById('entrance-quick-btn');
+  if (entranceBtn) entranceBtn.addEventListener('click', weGoEntrance);
+  if (entranceQuickBtn) entranceQuickBtn.addEventListener('click', weGoEntrance);
+
+  // Fullscreen button
+  const fsBtn = document.getElementById('fullscreen-btn');
+  if (fsBtn) {
+    if (!document.documentElement.requestFullscreen) {
+      fsBtn.style.display = 'none';
+    } else {
+      const syncFs = () => {
+        const active = !!document.fullscreenElement;
+        fsBtn.textContent = active ? '全画面解除' : '全画面';
+        fsBtn.classList.toggle('active', active);
+      };
+      fsBtn.addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else document.documentElement.requestFullscreen().catch(() => {});
+      });
+      document.addEventListener('fullscreenchange', syncFs);
+      syncFs();
+    }
+  }
+
+  // Settings Panel Listeners: Sensitivity, Quality, Reset, Guide
+  const sensitivityRange = document.getElementById('sensitivity-range');
+  if (sensitivityRange) {
+    sensitivityRange.addEventListener('input', () => {
+      WE.settings.sensitivity = Math.max(0.3, Math.min(2.5, Number(sensitivityRange.value)));
+      syncSettingsUI();
+      weSaveMemory();
+    });
+  }
+  document.querySelectorAll('#quality-group .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => weSetQuality(btn.dataset.quality));
   });
 
-  // Area label updater
+  // First-visit Guide (shown once via localStorage)
+  const firstGuideEl = document.getElementById('first-guide');
+  const firstGuideClose = document.getElementById('first-guide-close');
+  const guideReopenBtn = document.getElementById('guide-reopen-btn');
+
+  function openFirstGuide() {
+    if (!firstGuideEl) return;
+    firstGuideOpen = true;
+    closeFloatingPanels();
+    firstGuideEl.classList.add('open');
+    firstGuideEl.setAttribute('aria-hidden', 'false');
+  }
+  function closeFirstGuide() {
+    if (!firstGuideEl) return;
+    firstGuideOpen = false;
+    firstGuideEl.classList.remove('open');
+    firstGuideEl.setAttribute('aria-hidden', 'true');
+    try { localStorage.setItem(WE.guideKey, '1'); } catch (_) {}
+  }
+  if (firstGuideClose) firstGuideClose.addEventListener('click', closeFirstGuide);
+  if (firstGuideEl) {
+    firstGuideEl.addEventListener('click', (e) => {
+      if (e.target === firstGuideEl) closeFirstGuide();
+    });
+  }
+  if (guideReopenBtn) guideReopenBtn.addEventListener('click', openFirstGuide);
+  try {
+    if (!localStorage.getItem(WE.guideKey)) {
+      openFirstGuide();
+    }
+  } catch (_) {}
+
+  // Data-driven Area Indicator from WORLD_MANIFEST.areas + corridors
   const areaLabelEl = document.getElementById('area-label');
   const areaDotEl = document.getElementById('area-dot');
   let lastAreaText = '';
 
-  function updateAreaIndicator() {
-    let text = 'EXTERIOR — FLOATING ISLAND';
-    let dot = '#49d5ff';
-    const { x, z } = player;
-
-    for (const r of WORLD_MANIFEST.rooms) {
-      const b = r.bounds;
-      if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) {
-        text = r.code;
-        dot = r.dotColor;
-        break;
-      }
-    }
-    if (Math.hypot(x - 33.0, z - 13.0) <= 4.6) { text = '06 SKY GARDEN — PLANET GENESIS'; dot = '#7ee2a8'; }
-    if (text.startsWith('EXTERIOR')) {
-      for (const c of WORLD_MANIFEST.corridors) {
-        if (x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ) {
-          text = 'CORRIDOR — MUSEUM PASSAGE';
-          dot = '#a8d8ff';
-          break;
+  function detectArea(x, z) {
+    for (let i = 0; i < WORLD_MANIFEST.areas.length; i++) {
+      const a = WORLD_MANIFEST.areas[i];
+      if (a.bounds) {
+        const b = a.bounds;
+        if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) {
+          return { id: a.id, text: a.code, dot: a.dotColor || '#49d5ff' };
+        }
+      } else if (a.center && a.radius) {
+        if (Math.hypot(x - a.center.x, z - a.center.z) <= a.radius) {
+          return { id: a.id, text: a.code, dot: a.dotColor || '#7ee2a8' };
         }
       }
     }
-    if (text !== lastAreaText) {
-      lastAreaText = text;
-      areaLabelEl.textContent = text;
-      areaDotEl.style.background = dot;
-      areaDotEl.style.boxShadow = '0 0 8px ' + dot;
+    for (let i = 0; i < WORLD_MANIFEST.corridors.length; i++) {
+      const c = WORLD_MANIFEST.corridors[i];
+      if (x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ) {
+        return { id: 'exterior', text: 'CORRIDOR — PASSAGE', dot: '#a8d8ff' };
+      }
     }
+    const ext = WORLD_MANIFEST.areas[0];
+    return {
+      id: ext ? ext.id : 'exterior',
+      text: ext ? ext.code : '00 EXTERIOR',
+      dot: (ext && ext.dotColor) || '#49d5ff'
+    };
   }
 
+  function updateAreaIndicator() {
+    const det = detectArea(player.x, player.z);
+    WE.areaId = det.id;
+    WE.areaCode = det.text;
+    if (det.text !== lastAreaText) {
+      lastAreaText = det.text;
+      if (areaLabelEl) areaLabelEl.textContent = det.text;
+      if (areaDotEl) {
+        areaDotEl.style.background = det.dot;
+        areaDotEl.style.boxShadow = '0 0 8px ' + det.dot;
+      }
+      if (navAreaList) {
+        navAreaList.querySelectorAll('.nav-area-item').forEach((el) => {
+          el.classList.toggle('current', el.dataset.areaId === WE.areaId);
+        });
+      }
+    }
+  }
+  updateAreaIndicator();
+
   /* ============================================================================
-   * 12. WEBAUDIO PROCEDURAL AMBIENT BGM（仮） — NO AUTOPLAY
+   * 12. 06 SOUND: WEBAUDIO BGM（仮） + WIND/WATER ENV NOISE + AREA PROFILES
+   *     (User-gesture start only, auto-attenuate/suspend when tab is hidden)
    * ============================================================================ */
   const bgmBtn = document.getElementById('bgm-btn');
   let audioCtx = null;
   let masterGain = null;
+  let bgmGain = null;
+  let envGain = null;
+  let windGain = null;
+  let waterGain = null;
+  let ambientFilter = null;
   let chimeTimer = null;
+  let suspendTimer = null;
+  let envSoundRunning = false;
 
-  function startAmbientBGM() {
+  // Area-to-timbre parameter map (extension foundation for per-area BGM & acoustics)
+  const AREA_SOUND_PROFILES = {
+    'exterior':       { cutoff: 760, q: 1.1, wind: 0.048, water: 0.028, chimeScale: [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25] },
+    'origin-gate':    { cutoff: 680, q: 1.2, wind: 0.022, water: 0.036, chimeScale: [293.66, 329.63, 369.99, 440.0, 587.33] },
+    'dna369-hall':    { cutoff: 640, q: 1.4, wind: 0.012, water: 0.032, chimeScale: [293.66, 369.99, 440.0, 587.33, 739.99] },
+    'art-gallery':    { cutoff: 580, q: 1.0, wind: 0.010, water: 0.010, chimeScale: [293.66, 329.63, 440.0, 493.88, 587.33] },
+    'sound-of-life':  { cutoff: 430, q: 1.8, wind: 0.008, water: 0.008, chimeScale: [220.0, 293.66, 329.63, 440.0, 659.25] },
+    'beyond-reality': { cutoff: 500, q: 1.6, wind: 0.014, water: 0.006, chimeScale: [293.66, 440.0, 554.37, 659.25, 880.0] },
+    'sky-garden':     { cutoff: 920, q: 0.9, wind: 0.055, water: 0.024, chimeScale: [329.63, 369.99, 440.0, 493.88, 659.25, 739.99] }
+  };
+
+  function getAreaSoundProfile() {
+    return AREA_SOUND_PROFILES[WE.areaId] || AREA_SOUND_PROFILES.exterior;
+  }
+
+  function weMasterLevel() {
+    return WE.settings.muted ? 0.0001 : Math.max(0.0001, WE.settings.volume);
+  }
+
+  function ensureAudioGraph() {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
+    if (!AC) return false;
     if (!audioCtx) {
       audioCtx = new AC();
+      const now = audioCtx.currentTime;
+
       masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      masterGain.gain.setValueAtTime(weMasterLevel(), now);
       masterGain.connect(audioCtx.destination);
+
+      // 1) Procedural Ambient BGM（仮） bus
+      bgmGain = audioCtx.createGain();
+      bgmGain.gain.setValueAtTime(0.0001, now);
+      bgmGain.connect(masterGain);
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(620, audioCtx.currentTime);
-      filter.Q.setValueAtTime(1.2, audioCtx.currentTime);
-      filter.connect(masterGain);
+      filter.frequency.setValueAtTime(620, now);
+      filter.Q.setValueAtTime(1.2, now);
+      filter.connect(bgmGain);
+      ambientFilter = filter;
 
-      // Slow filter LFO for breathing sky-island atmosphere
       const lfo = audioCtx.createOscillator();
       const lfoGain = audioCtx.createGain();
-      lfo.frequency.setValueAtTime(0.09, audioCtx.currentTime);
-      lfoGain.gain.setValueAtTime(240, audioCtx.currentTime);
+      lfo.frequency.setValueAtTime(0.09, now);
+      lfoGain.gain.setValueAtTime(180, now);
       lfo.connect(lfoGain);
       lfoGain.connect(filter.frequency);
       lfo.start();
 
-      // Warm harmonic drone chord (D2, A2, E3, F#3)
       const freqs = [73.42, 110.0, 164.81, 185.0];
       freqs.forEach((f, idx) => {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(f, audioCtx.currentTime);
-        g.gain.setValueAtTime(idx === 0 ? 0.14 : 0.065, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(idx === 0 ? 0.14 : 0.065, now);
         osc.connect(g);
         g.connect(filter);
         osc.start();
       });
-    }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-    masterGain.gain.setTargetAtTime(0.24, audioCtx.currentTime, 0.45);
 
-    // Gentle pentatonic sky chimes
-    const scale = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25];
+      // 2) Procedural Wind & Water Environment Noise bus (subtle volume)
+      envGain = audioCtx.createGain();
+      envGain.gain.setValueAtTime(0.0001, now);
+      envGain.connect(masterGain);
+
+      const bufLen = Math.floor(audioCtx.sampleRate * 2.5);
+      const noiseBuf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufLen; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        data[i] = (b0 + b1 + b2 + white * 0.08) * 0.65;
+      }
+
+      // Wind channel: soft swaying bandpass
+      const windSrc = audioCtx.createBufferSource();
+      windSrc.buffer = noiseBuf;
+      windSrc.loop = true;
+      const windFilter = audioCtx.createBiquadFilter();
+      windFilter.type = 'bandpass';
+      windFilter.frequency.setValueAtTime(360, now);
+      windFilter.Q.setValueAtTime(1.3, now);
+      const windLfo = audioCtx.createOscillator();
+      const windLfoGain = audioCtx.createGain();
+      windLfo.frequency.setValueAtTime(0.14, now);
+      windLfoGain.gain.setValueAtTime(110, now);
+      windLfo.connect(windLfoGain);
+      windLfoGain.connect(windFilter.frequency);
+      windLfo.start();
+      windGain = audioCtx.createGain();
+      windGain.gain.setValueAtTime(0.04, now);
+      windSrc.connect(windFilter);
+      windFilter.connect(windGain);
+      windGain.connect(envGain);
+      windSrc.start();
+
+      // Water channel: gentle airy stream / waterfall shimmer
+      const waterSrc = audioCtx.createBufferSource();
+      waterSrc.buffer = noiseBuf;
+      waterSrc.loop = true;
+      const waterFilter = audioCtx.createBiquadFilter();
+      waterFilter.type = 'bandpass';
+      waterFilter.frequency.setValueAtTime(1450, now);
+      waterFilter.Q.setValueAtTime(0.85, now);
+      waterGain = audioCtx.createGain();
+      waterGain.gain.setValueAtTime(0.025, now);
+      waterSrc.connect(waterFilter);
+      waterFilter.connect(waterGain);
+      waterGain.connect(envGain);
+      waterSrc.start();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return true;
+  }
+
+  function weApplyVolume() {
+    if (audioCtx && masterGain) {
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(weMasterLevel(), now, 0.12);
+    }
+    syncSettingsUI();
+  }
+
+  function applyAreaAcoustics() {
+    if (!audioCtx) return;
+    const p = getAreaSoundProfile();
+    const now = audioCtx.currentTime;
+    if (ambientFilter && animState.bgmActive) {
+      ambientFilter.frequency.setTargetAtTime(p.cutoff, now, 0.65);
+      ambientFilter.Q.setTargetAtTime(p.q, now, 0.65);
+    }
+    if (windGain && waterGain && envSoundRunning) {
+      windGain.gain.setTargetAtTime(p.wind, now, 0.7);
+      waterGain.gain.setTargetAtTime(p.water, now, 0.7);
+    }
+  }
+
+  function startEnvSoundFromGesture() {
+    if (!ensureAudioGraph()) return;
+    envSoundRunning = true;
+    const now = audioCtx.currentTime;
+    envGain.gain.cancelScheduledValues(now);
+    envGain.gain.setTargetAtTime(0.9, now, 0.45);
+    applyAreaAcoustics();
+  }
+
+  function stopEnvSound() {
+    envSoundRunning = false;
+    if (audioCtx && envGain) {
+      const now = audioCtx.currentTime;
+      envGain.gain.cancelScheduledValues(now);
+      envGain.gain.setTargetAtTime(0.0001, now, 0.25);
+    }
+  }
+
+  function startAmbientBGM() {
+    if (!ensureAudioGraph()) return;
+    const now = audioCtx.currentTime;
+    bgmGain.gain.cancelScheduledValues(now);
+    bgmGain.gain.setTargetAtTime(0.34, now, 0.45);
+    weApplyVolume();
+
+    if (WE.settings.envSound && !envSoundRunning) {
+      startEnvSoundFromGesture();
+    }
+
     if (!chimeTimer) {
       chimeTimer = setInterval(() => {
-        if (!animState.bgmActive || !audioCtx) return;
-        const now = audioCtx.currentTime;
+        if (!animState.bgmActive || !audioCtx || document.hidden) return;
+        const scale = getAreaSoundProfile().chimeScale;
+        const tNow = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         const f = scale[Math.floor(Math.random() * scale.length)];
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(0.055, now + 0.18);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+        osc.frequency.setValueAtTime(f, tNow);
+        g.gain.setValueAtTime(0.0001, tNow);
+        g.gain.exponentialRampToValueAtTime(0.052, tNow + 0.18);
+        g.gain.exponentialRampToValueAtTime(0.0001, tNow + 3.2);
         osc.connect(g);
-        g.connect(masterGain);
-        osc.start(now);
-        osc.stop(now + 3.4);
+        g.connect(bgmGain);
+        osc.start(tNow);
+        osc.stop(tNow + 3.4);
       }, 2400);
     }
 
     animState.bgmActive = true;
-    bgmBtn.classList.add('active');
-    bgmBtn.textContent = '♪ BGM（仮）: ON';
+    applyAreaAcoustics();
+    if (bgmBtn) {
+      bgmBtn.classList.add('active');
+      bgmBtn.textContent = '♪ BGM（仮）: ON';
+    }
   }
 
   function stopAmbientBGM() {
     animState.bgmActive = false;
-    if (audioCtx && masterGain) {
-      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.28);
+    if (audioCtx && bgmGain) {
+      const now = audioCtx.currentTime;
+      bgmGain.gain.cancelScheduledValues(now);
+      bgmGain.gain.setTargetAtTime(0.0001, now, 0.28);
     }
-    bgmBtn.classList.remove('active');
-    bgmBtn.textContent = '♪ BGM（仮）: OFF';
+    if (bgmBtn) {
+      bgmBtn.classList.remove('active');
+      bgmBtn.textContent = '♪ BGM（仮）: OFF';
+    }
   }
 
-  bgmBtn.addEventListener('click', () => {
-    if (animState.bgmActive) stopAmbientBGM();
-    else startAmbientBGM();
+  if (bgmBtn) {
+    bgmBtn.addEventListener('click', () => {
+      if (animState.bgmActive) stopAmbientBGM();
+      else startAmbientBGM();
+    });
+  }
+
+  const volumeEl = document.getElementById('volume');
+  if (volumeEl) {
+    volumeEl.addEventListener('input', () => {
+      WE.settings.volume = Number(volumeEl.value) / 100;
+      if (WE.settings.volume > 0) WE.settings.muted = false;
+      weApplyVolume();
+      weSaveMemory();
+    });
+  }
+
+  const muteBtn = document.getElementById('mute-btn');
+  if (muteBtn) {
+    muteBtn.addEventListener('click', () => {
+      WE.settings.muted = !WE.settings.muted;
+      weApplyVolume();
+      weSaveMemory(true);
+    });
+  }
+
+  const envSoundToggle = document.getElementById('env-sound-toggle');
+  if (envSoundToggle) {
+    envSoundToggle.addEventListener('click', () => {
+      WE.settings.envSound = !WE.settings.envSound;
+      if (WE.settings.envSound) {
+        startEnvSoundFromGesture();
+      } else {
+        stopEnvSound();
+      }
+      syncSettingsUI();
+      weSaveMemory(true);
+    });
+  }
+
+  // Hidden tab: auto-attenuate & suspend; resume on return only if audio was active (never autoplay)
+  document.addEventListener('visibilitychange', () => {
+    if (!audioCtx) return;
+    if (suspendTimer) { clearTimeout(suspendTimer); suspendTimer = null; }
+    if (document.hidden) {
+      if (masterGain) {
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(0.0001, now, 0.06);
+      }
+      suspendTimer = setTimeout(() => {
+        if (document.hidden && audioCtx) audioCtx.suspend().catch(() => {});
+      }, 220);
+    } else if (animState.bgmActive || envSoundRunning) {
+      audioCtx.resume().then(() => {
+        weApplyVolume();
+      }).catch(() => {});
+    }
   });
+
+  // Reset all settings & saved memory
+  function weResetMemory() {
+    try {
+      localStorage.removeItem(WE.memoryKey);
+      localStorage.removeItem(WE.guideKey);
+    } catch (_) {}
+    WE.settings = Object.assign({}, DEFAULT_SETTINGS);
+    WE.qualityStep = 0;
+    stopEnvSound();
+    setView('first', true);
+    applyHudVisibility(false);
+    weApplyQuality();
+    weApplyVolume();
+    teleportToPose(WORLD_MANIFEST.meta.spawn);
+    syncSettingsUI();
+  }
+  const resetBtn = document.getElementById('reset-memory');
+  if (resetBtn) resetBtn.addEventListener('click', weResetMemory);
+
+  // Apply initial quality & UI state
+  weApplyQuality();
+  weApplyVolume();
+  syncSettingsUI();
 
   /* ============================================================================
    * 13. MAIN RENDER LOOP
@@ -4093,57 +5512,165 @@
     const t = clock.elapsedTime;
 
     // 1. Movement & Rotation
-    if (!modalOpen) {
+    if (!modalOpen && !firstGuideOpen) {
       let forwardInput = 0;
       let strafeInput = 0;
       let turnInput = 0;
+      let verticalInput = 0;
 
       if (keys['KeyW'] || keys['ArrowUp'] || padState.forward) forwardInput += 1;
       if (keys['KeyS'] || keys['ArrowDown']) forwardInput -= 1;
       if (keys['KeyA']) strafeInput -= 1;
       if (keys['KeyD']) strafeInput += 1;
+      if (keys['KeyE'] || keys['Space']) verticalInput += 1;
+      if (keys['KeyQ'] || keys['KeyC']) verticalInput -= 1;
+
+      forwardInput += -WE.joy.y;
+      strafeInput += WE.joy.x;
       if (keys['ArrowLeft'] || padState.left) turnInput += 1;
       if (keys['ArrowRight'] || padState.right) turnInput -= 1;
 
-      if (turnInput !== 0) {
-        player.yaw += turnInput * player.turnSpeed * dt;
+      // Smooth walk -> run speed scaling from joystick deflection or Shift
+      const shiftRun = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+      let speedMult = 1.0;
+      if (shiftRun) {
+        speedMult = 1.8;
+      } else if (WE.joy.active && WE.joy.mag > 0) {
+        if (WE.joy.mag <= 0.72) {
+          speedMult = 0.35 + 0.65 * (WE.joy.mag / 0.72);
+        } else {
+          speedMult = 1.0 + 0.8 * ((WE.joy.mag - 0.72) / 0.28);
+        }
       }
 
-      if (forwardInput !== 0 || strafeInput !== 0) {
-        const len = Math.hypot(forwardInput, strafeInput);
-        const f = forwardInput / len;
-        const s = strafeInput / len;
-        const sinY = Math.sin(player.yaw);
-        const cosY = Math.cos(player.yaw);
-        const moveX = (-sinY * f + cosY * s) * player.speed * dt;
-        const moveZ = (-cosY * f - sinY * s) * player.speed * dt;
-        const next = resolveCollisions(player.x + moveX, player.z + moveZ);
-        player.x = next.x;
-        player.z = next.z;
+      if (viewMode === 'free') {
+        if (!WE.freeCam.initialized) initFreeCamFromCurrentPose();
+        if (turnInput !== 0) {
+          WE.freeCam.yaw += turnInput * player.turnSpeed * WE.settings.sensitivity * dt;
+        }
+        if (forwardInput !== 0 || strafeInput !== 0 || verticalInput !== 0) {
+          const len = Math.hypot(forwardInput, strafeInput) || 1;
+          const mag = Math.min(Math.hypot(forwardInput, strafeInput), 1);
+          const f = (forwardInput / len) * mag;
+          const s = (strafeInput / len) * mag;
+          const sinY = Math.sin(WE.freeCam.yaw);
+          const cosY = Math.cos(WE.freeCam.yaw);
+          const spd = player.speed * 1.15 * speedMult;
+          WE.freeCam.pos.x += (-sinY * f + cosY * s) * spd * dt;
+          WE.freeCam.pos.z += (-cosY * f - sinY * s) * spd * dt;
+          WE.freeCam.pos.y += verticalInput * (player.speed * 0.75 * speedMult) * dt;
+          clampFreeCamPos(WE.freeCam.pos);
+        }
+      } else {
+        if (turnInput !== 0) {
+          player.yaw += turnInput * player.turnSpeed * WE.settings.sensitivity * dt;
+        }
+        if (forwardInput !== 0 || strafeInput !== 0) {
+          const len = Math.hypot(forwardInput, strafeInput);
+          const mag = Math.min(len, 1);
+          const f = (forwardInput / len) * mag;
+          const s = (strafeInput / len) * mag;
+          const sinY = Math.sin(player.yaw);
+          const cosY = Math.cos(player.yaw);
+          const spd = player.speed * speedMult;
+          const moveX = (-sinY * f + cosY * s) * spd * dt;
+          const moveZ = (-cosY * f - sinY * s) * spd * dt;
+          const next = resolveCollisions(player.x + moveX, player.z + moveZ);
+          player.x = next.x;
+          player.z = next.z;
+        }
       }
     }
 
-    if (viewMode === 'overview') {
-      const back = 15;
-      camera.position.set(player.x + Math.sin(player.yaw) * back, 17, player.z + Math.cos(player.yaw) * back);
-      camera.lookAt(player.x - Math.sin(player.yaw) * 6, 0, player.z - Math.cos(player.yaw) * 6);
-    } else {
-      camera.position.set(player.x, WORLD_MANIFEST.meta.eyeHeight, player.z);
+    // Update lightweight avatar pose
+    playerAvatar.position.set(player.x, 0, player.z);
+    playerAvatar.rotation.y = player.yaw;
+
+    // Camera: desired pose per mode, smoothed (posture yaw/pitch always preserved)
+    if (!WE._camPos) {
+      WE._camPos = new THREE.Vector3(player.x, WORLD_MANIFEST.meta.eyeHeight, player.z);
+      camera.position.copy(WE._camPos);
       camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+      WE._camQuat = camera.quaternion.clone();
+      WE._dummy = new THREE.Object3D();
     }
+    const desired = WE._dummy;
+    if (viewMode === 'overview') {
+      const back = 16;
+      desired.position.set(player.x + Math.sin(player.yaw) * back, 18, player.z + Math.cos(player.yaw) * back);
+      desired.lookAt(player.x - Math.sin(player.yaw) * 6, 0.5, player.z - Math.cos(player.yaw) * 6);
+    } else if (viewMode === 'third') {
+      const backDist = 5.6;
+      const bx = player.x + Math.sin(player.yaw) * backDist;
+      const bz = player.z + Math.cos(player.yaw) * backDist;
+      const safe = resolveCollisions(bx, bz);
+      const camH = Math.max(1.9, Math.min(5.2, 3.2 - player.pitch * 1.4));
+      desired.position.set(safe.x, camH, safe.z);
+      desired.lookAt(player.x - Math.sin(player.yaw) * 4.5, 1.5 + player.pitch * 1.6, player.z - Math.cos(player.yaw) * 4.5);
+    } else if (viewMode === 'free') {
+      if (!WE.freeCam.initialized) initFreeCamFromCurrentPose();
+      desired.position.copy(WE.freeCam.pos);
+      desired.rotation.set(WE.freeCam.pitch, WE.freeCam.yaw, 0, 'YXZ');
+    } else {
+      desired.position.set(player.x, WORLD_MANIFEST.meta.eyeHeight, player.z);
+      desired.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    }
+
+    const camRate = (viewMode === 'first' || viewMode === 'free') ? 13 : 5.2;
+    const camK = 1 - Math.exp(-dt * camRate);
+    WE._camPos.lerp(desired.position, camK);
+    WE._camQuat.slerp(desired.quaternion, camK);
+    camera.position.copy(WE._camPos);
+    camera.quaternion.copy(WE._camQuat);
+
+    // Show avatar only outside first-person and when camera is not clipping inside avatar
+    const distToAvatar = Math.hypot(camera.position.x - player.x, camera.position.z - player.z);
+    playerAvatar.visible = (viewMode !== 'first') && (distToAvatar > 0.9 || camera.position.y > 2.4);
+
     updateAreaIndicator();
+
+    // Adaptive graphics (AUTO FPS -> DPR + far + fog) + periodic memory save + area acoustics
+    if (dt > 0) {
+      WE.frameMs = WE.frameMs * 0.92 + (dt * 1000) * 0.08;
+      WE.fps = 1000 / Math.max(WE.frameMs, 0.01);
+      if (WE.settings.quality === 'auto') {
+        WE._slowFrames = WE.frameMs > 28 ? (WE._slowFrames || 0) + 1 : 0;
+        WE._fastFrames = WE.frameMs < 18 ? (WE._fastFrames || 0) + 1 : 0;
+        if (WE._slowFrames > 80 && WE.qualityStep < AUTO_QUALITY_STEPS.length - 1) {
+          WE.qualityStep++;
+          WE._slowFrames = 0;
+          weApplyQuality();
+        } else if (WE._fastFrames > 420 && WE.qualityStep > 0) {
+          WE.qualityStep--;
+          WE._fastFrames = 0;
+          weApplyQuality();
+        }
+      }
+      const nowMs = performance.now();
+      if (nowMs - WE.lastFpsUi > 500) {
+        WE.lastFpsUi = nowMs;
+        const gfxEl = document.getElementById('gfx-status');
+        if (gfxEl) {
+          gfxEl.textContent = Math.round(WE.fps) + ' fps · DPR ' + renderer.getPixelRatio().toFixed(2) + ' · Far ' + WE.cameraFar + 'm';
+        }
+        applyAreaAcoustics();
+      }
+    }
+    weSaveMemory();
 
     // 2. Waterfalls UV scroll, spray mist undulation & water surface caustics drift
     for (let i = 0; i < animState.waterfalls.length; i++) {
       const wf = animState.waterfalls[i];
       wf.tex.offset.y = (wf.tex.offset.y + dt * wf.speed) % 1;
     }
-    for (let i = 0; i < animState.waterfallMists.length; i++) {
-      const m = animState.waterfallMists[i];
-      const pulse = Math.sin(t * 1.15 + m.phase);
-      m.mesh.position.y = m.by + pulse * 0.55;
-      const sc = 1.0 + pulse * 0.12;
-      m.mesh.scale.set(m.sx * sc, m.sy * (1.0 + Math.cos(t * 0.9 + m.phase) * 0.1), m.sz * sc);
+    if (WE.detailsVisible) {
+      for (let i = 0; i < animState.waterfallMists.length; i++) {
+        const m = animState.waterfallMists[i];
+        const pulse = Math.sin(t * 1.15 + m.phase);
+        m.mesh.position.y = m.by + pulse * 0.55;
+        const sc = 1.0 + pulse * 0.12;
+        m.mesh.scale.set(m.sx * sc, m.sy * (1.0 + Math.cos(t * 0.9 + m.phase) * 0.1), m.sz * sc);
+      }
     }
     if (animState.waterSurfaceTex) {
       animState.waterSurfaceTex.offset.x = (t * 0.025) % 1;
@@ -4151,7 +5678,7 @@
     }
 
     // 3. Drifting sea of clouds + slow cloud-sea horizon rotation
-    if (animState.clouds) {
+    if (animState.clouds && WE.detailsVisible) {
       const cd = animState.cloudData;
       for (let i = 0; i < cd.length; i++) {
         const c = cd[i];
@@ -4223,14 +5750,95 @@
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    weApplyQuality();
   });
+
+  // 08 AGENT INTERFACE: Read-only public state & stable-ID entity index matching world-manifest.json
+  try {
+    WE.loadBytes = performance.getEntriesByType('resource')
+      .reduce((sum, r) => sum + (r.transferSize || r.encodedBodySize || 0), 0);
+  } catch (_) {}
+
+  function buildReadOnlyExhibitsList() {
+    const out = [];
+    WORLD_MANIFEST.exhibits.artworks.forEach((a) => out.push({ id: a.id, entity_type: 'exhibit', kind: 'image', title: a.title, area: 'art-gallery', work_id: 'work-' + a.id, commerce: null }));
+    WORLD_MANIFEST.exhibits.music.forEach((m) => out.push({ id: m.id, entity_type: 'exhibit', kind: 'music', title: m.title, area: 'sound-of-life', work_id: 'work-' + m.id, commerce: null }));
+    WORLD_MANIFEST.exhibits.sculptures.forEach((s) => out.push({ id: s.id, entity_type: 'exhibit', kind: 'sculpture', title: s.title, area: s.area || (s.id === 'dna369-sculpture' ? 'dna369-hall' : 'beyond-reality'), work_id: 'work-' + s.id, commerce: null }));
+    return out;
+  }
+
+  const MANIFEST_INDEX_SNAPSHOT = {
+    areas: WORLD_MANIFEST.areas.map((a) => ({
+      id: a.id, entity_type: 'area', code: a.code, title: a.title,
+      bounds: a.bounds ? { minX: a.bounds.minX, maxX: a.bounds.maxX, minZ: a.bounds.minZ, maxZ: a.bounds.maxZ } : undefined,
+      center: a.center ? { x: a.center.x, z: a.center.z } : undefined,
+      radius: a.radius,
+      spawn: Object.assign({}, a.spawn),
+      sound_profile: a.sound_profile,
+      commerce: null
+    })),
+    facilities: WORLD_MANIFEST.facilities.map((f) => Object.assign({}, f)),
+    exhibits: buildReadOnlyExhibitsList(),
+    works: WORLD_MANIFEST.works.map((w) => Object.assign({}, w)),
+    products: WORLD_MANIFEST.products.slice(),
+    connections: Object.assign({}, WORLD_MANIFEST.connections)
+  };
+
+  function cloneData(v) {
+    return JSON.parse(JSON.stringify(v));
+  }
+
+  window.KIZUNA_WORLD_ENGINE = Object.freeze({
+    version: WE.version,
+    schema: WE.schema,
+    access: 'read-only',
+    manifestUrl: 'world-manifest.json',
+    views: Object.freeze(CAMERA_MODES.slice()),
+    getState: () => ({
+      areaId: WE.areaId,
+      areaCode: WE.areaCode,
+      view: viewMode,
+      fps: Math.round(WE.fps),
+      frameMs: Math.round(WE.frameMs * 10) / 10,
+      dpr: renderer.getPixelRatio(),
+      quality: WE.settings.quality,
+      cameraFar: WE.cameraFar,
+      fogDensity: WE.fogDensity,
+      bgmActive: animState.bgmActive,
+      envSoundActive: envSoundRunning,
+      hudVisible: WE.settings.hud,
+      loadBytes: WE.loadBytes
+    }),
+    getAreas: () => cloneData(MANIFEST_INDEX_SNAPSHOT.areas),
+    getManifestIndex: () => cloneData(MANIFEST_INDEX_SNAPSHOT),
+    getEntityById: (id) => {
+      if (typeof id !== 'string') return null;
+      const cols = [
+        MANIFEST_INDEX_SNAPSHOT.areas,
+        MANIFEST_INDEX_SNAPSHOT.facilities,
+        MANIFEST_INDEX_SNAPSHOT.exhibits,
+        MANIFEST_INDEX_SNAPSHOT.works,
+        MANIFEST_INDEX_SNAPSHOT.products
+      ];
+      for (let i = 0; i < cols.length; i++) {
+        const hit = cols[i].find((item) => item.id === id);
+        if (hit) return cloneData(hit);
+      }
+      return null;
+    }
+  });
+
+  // Test/debug handle (not a write API for agents)
+  window.__WE = {
+    WE, player, setView, get view() { return viewMode; },
+    weGoEntrance, teleportToArea, weSetQuality, weCycleQuality, toggleHud, isPositionSafe
+  };
 
   // Start rendering & dismiss loader smoothly
   animate();
   // MUSEUM III lazy load: bamboo grove geometry (~75KB) after first frame
-  requestIdleCallback(() => {
+  const _idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 150));
+  _idle(() => {
     const sc = document.createElement('script');
     sc.src = './assets/bamboo.js';
     sc.onload = () => { try { buildBambooGarden(); } catch (_) {} };

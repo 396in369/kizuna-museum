@@ -1,1 +1,641 @@
-{"access":"read-only","agent_interface_design":{"discovery":"GET world-manifest.json (static, cacheable)","interoperability_hypothesis":"other worlds publish the same schema; portals are plain public URLs","purchase_flow_hypothesis":"agent discovers exhibit -> presents to human -> human approves -> external checkout (not implemented)","transactions":null,"write_api":null},"areas":[{"bounds":{"maxX":10,"maxZ":25,"minX":-10,"minZ":13},"code":"01 ORIGIN GATE","id":"origin-gate"},{"bounds":{"maxX":9,"maxZ":9,"minX":-9,"minZ":-9},"code":"02 DNA369 HALL","id":"dna369-hall"},{"bounds":{"maxX":-14,"maxZ":9,"minX":-30,"minZ":-9},"code":"03 ART GALLERY","id":"art-gallery"},{"bounds":{"maxX":30,"maxZ":9,"minX":14,"minZ":-9},"code":"04 SOUND OF LIFE","id":"sound-of-life"},{"bounds":{"maxX":10,"maxZ":-13,"minX":-10,"minZ":-25},"code":"05 BEYOND REALITY","id":"beyond-reality"},{"added_in":"MUSEUM III","center":{"x":33,"z":13},"code":"06 SKY GARDEN","id":"sky-garden","radius":4.2}],"exhibits":[{"area":"art-gallery","commerce":null,"id":"art-01","kind":"image","title":"KIZUNA ARCHIVE I — Origin Light"},{"area":"art-gallery","commerce":null,"id":"art-02","kind":"image","title":"KIZUNA ARCHIVE II — Resonance"},{"area":"art-gallery","commerce":null,"id":"art-03","kind":"image","title":"KIZUNA ARCHIVE III — Horizon"},{"area":"art-gallery","commerce":null,"id":"art-04","kind":"image","title":"KIZUNA ARCHIVE IV — Transcendence"},{"area":"sound-of-life","commerce":null,"id":"music-matrix","kind":"music","title":"△Matrix High"},{"area":"sound-of-life","commerce":null,"id":"music-gedatsu","kind":"music","title":"解脱"},{"area":"sound-of-life","commerce":null,"id":"music-gravity","kind":"music","title":"Love is Gravity"},{"area":"sound-of-life","commerce":null,"id":"music-element","kind":"music","title":"Element"},{"area":"dna369-hall","commerce":null,"id":"dna369-sculpture","kind":"sculpture","title":"DNA369 — Double Helix Monument"},{"area":"beyond-reality","commerce":null,"id":"beyond-knot","kind":"sculpture","title":"Beyond Reality — Golden Torus Knot"}],"note":"Design draft for PLANET GENESIS phase 1. No personal data, no credentials, no write API. Commerce fields are descriptive only; any purchase requires explicit human approval outside this manifest.","performance_budget":{"constraint_source":"SPEC-II v2.0 design target (not a hosting platform limit)","deferred_assets":["assets/bamboo.js"],"initial_compressed_target_mb":5},"schema":"kizuna-world-manifest/0.1","world":{"candidate_branch":"museum-iii","id":"kizuna-museum","project":"PLANET GENESIS Ω","public_url":"https://396in369.github.io/kizuna-museum/","spawn":{"x":0,"yaw":0,"z":33.2},"title":"KIZUNA MUSEUM III — FLOATING ISLAND","views":["first-person","overview"]}}
+{
+  "schema": "kizuna-world-manifest/0.1",
+  "schema_revision": "1.0",
+  "access": "read-only",
+  "world": {
+    "id": "kizuna-museum",
+    "title": "KIZUNA MUSEUM III — FLOATING ISLAND",
+    "project": "PLANET GENESIS Ω",
+    "candidate_branch": "museum-iii",
+    "public_url": "https://396in369.github.io/kizuna-museum/",
+    "engine": {
+      "name": "WORLD ENGINE Ω",
+      "version": "1.0.0",
+      "candidate_branch": "world-engine-1.0"
+    },
+    "spawn": {
+      "x": 0,
+      "z": 33.2,
+      "yaw": 0,
+      "pitch": 0.04
+    },
+    "views": [
+      "first",
+      "third",
+      "overview",
+      "free"
+    ]
+  },
+  "areas": [
+    {
+      "id": "exterior",
+      "entity_type": "area",
+      "code": "00 EXTERIOR",
+      "title": "FLOATING ISLAND ENTRANCE",
+      "area": "exterior",
+      "description": "浮遊島美術館の南側エントランス広場と外周庭園。",
+      "dotColor": "#49d5ff",
+      "theme": "exterior",
+      "spawn": {
+        "x": 0,
+        "z": 33.2,
+        "yaw": 0,
+        "pitch": 0.04
+      },
+      "sound_profile": "exterior",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "origin-gate",
+      "entity_type": "area",
+      "code": "01 ORIGIN GATE",
+      "title": "Origin Gate",
+      "area": "origin-gate",
+      "description": "列柱と円形水庭・渡り橋を備えた美術館正面エントランスホール。",
+      "bounds": {
+        "minX": -10,
+        "maxX": 10,
+        "minZ": 13,
+        "maxZ": 25
+      },
+      "dotColor": "#49d5ff",
+      "theme": "light",
+      "spawn": {
+        "x": 0,
+        "z": 22.8,
+        "yaw": 0,
+        "pitch": 0.02
+      },
+      "sound_profile": "origin-gate",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "dna369-hall",
+      "entity_type": "area",
+      "code": "02 DNA369 HALL",
+      "title": "DNA369 Hall",
+      "area": "dna369-hall",
+      "description": "円形天窓から光が降り注ぐ中央ロタンダ。象徴彫刻DNA369を安置。",
+      "bounds": {
+        "minX": -9,
+        "maxX": 9,
+        "minZ": -9,
+        "maxZ": 9
+      },
+      "dotColor": "#ffd166",
+      "theme": "light",
+      "spawn": {
+        "x": 0,
+        "z": 6.8,
+        "yaw": 0,
+        "pitch": 0.06
+      },
+      "sound_profile": "dna369-hall",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "art-gallery",
+      "entity_type": "area",
+      "code": "03 ART GALLERY",
+      "title": "Art Gallery",
+      "area": "art-gallery",
+      "description": "西側のパノラマ窓と自然光に包まれた絵画展示ギャラリー。",
+      "bounds": {
+        "minX": -30,
+        "maxX": -14,
+        "minZ": -9,
+        "maxZ": 9
+      },
+      "dotColor": "#7ae582",
+      "theme": "light",
+      "spawn": {
+        "x": -16.2,
+        "z": 0,
+        "yaw": 1.5708,
+        "pitch": 0
+      },
+      "sound_profile": "art-gallery",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "sound-of-life",
+      "entity_type": "area",
+      "code": "04 SOUND OF LIFE",
+      "title": "Sound of Life",
+      "area": "sound-of-life",
+      "description": "波形ライトと音楽パネルが共鳴するダーク・アコースティック展示室。",
+      "bounds": {
+        "minX": 14,
+        "maxX": 30,
+        "minZ": -9,
+        "maxZ": 9
+      },
+      "dotColor": "#c77dff",
+      "theme": "dark",
+      "spawn": {
+        "x": 16.5,
+        "z": 0,
+        "yaw": -1.5708,
+        "pitch": 0
+      },
+      "sound_profile": "sound-of-life",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "beyond-reality",
+      "entity_type": "area",
+      "code": "05 BEYOND REALITY",
+      "title": "Beyond Reality",
+      "area": "beyond-reality",
+      "description": "宇宙窓と浮遊する黄金トーラス結び目を備えた北側展望空間。",
+      "bounds": {
+        "minX": -10,
+        "maxX": 10,
+        "minZ": -25,
+        "maxZ": -13
+      },
+      "dotColor": "#72efdd",
+      "theme": "cosmos",
+      "spawn": {
+        "x": 0,
+        "z": -15.2,
+        "yaw": 0,
+        "pitch": 0.05
+      },
+      "sound_profile": "beyond-reality",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "sky-garden",
+      "entity_type": "area",
+      "code": "06 SKY GARDEN",
+      "title": "Sky Garden",
+      "area": "sky-garden",
+      "description": "東側プロムナード終端の円形テラス庭園（PLANET GENESIS phase 1）。",
+      "added_in": "MUSEUM III",
+      "center": {
+        "x": 33,
+        "z": 13
+      },
+      "radius": 4.2,
+      "dotColor": "#7ee2a8",
+      "theme": "exterior",
+      "spawn": {
+        "x": 31.2,
+        "z": 13,
+        "yaw": -1.5708,
+        "pitch": 0.02
+      },
+      "sound_profile": "sky-garden",
+      "status": "active",
+      "commerce": null
+    }
+  ],
+  "facilities": [
+    {
+      "id": "facility-entrance-plaza",
+      "entity_type": "facility",
+      "kind": "plaza",
+      "title": "South Entrance Plaza",
+      "area": "exterior",
+      "position": { "x": 0, "y": 0, "z": 33.2 },
+      "description": "美術館正面アーチへ続く南側エントランス広場。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "facility-origin-water-garden",
+      "entity_type": "facility",
+      "kind": "water-feature",
+      "title": "Origin Reflective Water Garden",
+      "area": "origin-gate",
+      "position": { "x": 0, "y": 0.16, "z": 19 },
+      "description": "トラバーチン渡り橋が架かる円形リフレクティング水庭。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "facility-dna369-basin",
+      "entity_type": "facility",
+      "kind": "water-feature",
+      "title": "DNA369 Skylight Water Basin",
+      "area": "dna369-hall",
+      "position": { "x": 0, "y": 0.34, "z": 0 },
+      "description": "円形天窓直下の水盤と中央モニュメント台座。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "facility-art-benches",
+      "entity_type": "facility",
+      "kind": "seating",
+      "title": "Art Gallery Viewing Benches",
+      "area": "art-gallery",
+      "position": { "x": -22, "y": 0.04, "z": 0 },
+      "description": "アートギャラリー中央に配置された鑑賞用木製ベンチ。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "facility-bamboo-grove",
+      "entity_type": "facility",
+      "kind": "garden",
+      "title": "Courtyard Bamboo Grove",
+      "area": "exterior",
+      "position": { "x": 11.5, "y": 0, "z": 21 },
+      "description": "初回フレーム後に遅延ロードされる美術館両翼の竹林。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "facility-sky-terrace",
+      "entity_type": "facility",
+      "kind": "terrace",
+      "title": "Sky Garden Observation Terrace",
+      "area": "sky-garden",
+      "position": { "x": 33, "y": 0.14, "z": 13 },
+      "description": "東側雲海を望む円形大理石テラスとパーゴラアーチ。",
+      "status": "active",
+      "commerce": null
+    }
+  ],
+  "exhibits": [
+    {
+      "id": "art-01",
+      "entity_type": "exhibit",
+      "kind": "image",
+      "title": "KIZUNA ARCHIVE I — Origin Light",
+      "area": "art-gallery",
+      "work_id": "work-art-01",
+      "description": "浮遊島美術館の記憶と光の起源を映すコレクション第1作。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "art-02",
+      "entity_type": "exhibit",
+      "kind": "image",
+      "title": "KIZUNA ARCHIVE II — Resonance",
+      "area": "art-gallery",
+      "work_id": "work-art-02",
+      "description": "異なる次元と意識が共鳴し合う瞬間を捉えた第2作。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "art-03",
+      "entity_type": "exhibit",
+      "kind": "image",
+      "title": "KIZUNA ARCHIVE III — Horizon",
+      "area": "art-gallery",
+      "work_id": "work-art-03",
+      "description": "雲海の彼方に広がる地平線と静寂を表現した第3作。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "art-04",
+      "entity_type": "exhibit",
+      "kind": "image",
+      "title": "KIZUNA ARCHIVE IV — Transcendence",
+      "area": "art-gallery",
+      "work_id": "work-art-04",
+      "description": "時空を超えた絆と生命の循環を象徴する第4作。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "music-matrix",
+      "entity_type": "exhibit",
+      "kind": "music",
+      "title": "△Matrix High",
+      "area": "sound-of-life",
+      "work_id": "work-music-matrix",
+      "description": "幾何学的なビートと高次元のシンセシスが交差するサウンド作品。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "music-gedatsu",
+      "entity_type": "exhibit",
+      "kind": "music",
+      "title": "解脱",
+      "area": "sound-of-life",
+      "work_id": "work-music-gedatsu",
+      "description": "静寂と解放の響きが溶け合うメディテーティブなサウンド作品。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "music-gravity",
+      "entity_type": "exhibit",
+      "kind": "music",
+      "title": "Love is Gravity",
+      "area": "sound-of-life",
+      "work_id": "work-music-gravity",
+      "description": "愛と絆の普遍性を描く深淵な低音と旋律のサウンド作品。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "music-element",
+      "entity_type": "exhibit",
+      "kind": "music",
+      "title": "Element",
+      "area": "sound-of-life",
+      "work_id": "work-music-element",
+      "description": "水・風・光・大地の根源的なエレメントを音像化したサウンド作品。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "dna369-sculpture",
+      "entity_type": "exhibit",
+      "kind": "sculpture",
+      "title": "DNA369 — Double Helix Monument",
+      "area": "dna369-hall",
+      "work_id": "work-dna369-sculpture",
+      "description": "円形天窓の光と水盤の中央に佇む高さ約5mの二重螺旋彫刻。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "beyond-knot",
+      "entity_type": "exhibit",
+      "kind": "sculpture",
+      "title": "Beyond Reality — Golden Torus Knot",
+      "area": "beyond-reality",
+      "work_id": "work-beyond-knot",
+      "description": "黒曜石の床の上を浮遊する黄金のトーラス結び目彫刻。",
+      "status": "active",
+      "commerce": null
+    },
+    {
+      "id": "sky-garden-ring",
+      "entity_type": "exhibit",
+      "kind": "sculpture",
+      "title": "Sky Garden — Levitating Horizon Ring",
+      "area": "sky-garden",
+      "work_id": "work-sky-garden-ring",
+      "description": "東側テラスの水盤上空に浮遊する黄金のリングモニュメント。",
+      "status": "active",
+      "commerce": null
+    }
+  ],
+  "works": [
+    {
+      "id": "work-art-01",
+      "entity_type": "work",
+      "kind": "visual-art",
+      "title": "KIZUNA ARCHIVE I — Origin Light",
+      "creator": "KIZUNA COLLECTION",
+      "area": "art-gallery",
+      "exhibit_id": "art-01",
+      "description": "浮遊島美術館コレクション第1作。",
+      "status": "exhibited",
+      "commerce": null
+    },
+    {
+      "id": "work-art-02",
+      "entity_type": "work",
+      "kind": "visual-art",
+      "title": "KIZUNA ARCHIVE II — Resonance",
+      "creator": "KIZUNA COLLECTION",
+      "area": "art-gallery",
+      "exhibit_id": "art-02",
+      "description": "浮遊島美術館コレクション第2作。",
+      "status": "exhibited",
+      "commerce": null
+    },
+    {
+      "id": "work-art-03",
+      "entity_type": "work",
+      "kind": "visual-art",
+      "title": "KIZUNA ARCHIVE III — Horizon",
+      "creator": "KIZUNA COLLECTION",
+      "area": "art-gallery",
+      "exhibit_id": "art-03",
+      "description": "浮遊島美術館コレクション第3作。",
+      "status": "exhibited",
+      "commerce": null
+    },
+    {
+      "id": "work-art-04",
+      "entity_type": "work",
+      "kind": "visual-art",
+      "title": "KIZUNA ARCHIVE IV — Transcendence",
+      "creator": "KIZUNA COLLECTION",
+      "area": "art-gallery",
+      "exhibit_id": "art-04",
+      "description": "浮遊島美術館コレクション第4作。",
+      "status": "exhibited",
+      "commerce": null
+    },
+    {
+      "id": "work-music-matrix",
+      "entity_type": "work",
+      "kind": "music",
+      "title": "△Matrix High",
+      "creator": "DNA369 / WalT･ransHumaN",
+      "area": "sound-of-life",
+      "exhibit_id": "music-matrix",
+      "description": "Sound of Life 展示トラック 01。",
+      "status": "exhibited",
+      "commerce": null
+    },
+    {
+      "id": "work-music-gedatsu",
+      "entity_type": "work",
+      "kind": "music",
+      "title": "解脱",
+      "creator": "DNA369 / WalT･ransHumaN",
+      "area": "sound-of-life",
+      "exhibit_id": "music-gedatsu",
+      "description": "Sound of Life 展示トラック 02。",
+      "status": "exhibited",
+      "commerce": null
+    },
+    {
+      "id": "work-music-gravity",
+      "entity_type": "work",
+      "kind": "music",
+      "title": "Love is Gravity",
+      "creator": "DNA369 / WalT･ransHumaN",
+      "area": "sound-of-life",
+      "exhibit_id": "music-gravity",
+      "description": "Sound of Life 展示トラック 03。",
+      "status": "exhibited",
+      "commerce": null
+    },
+    {
+      "id": "work-music-element",
+      "entity_type": "work",
+      "kind": "music",
+      "title": "Element",
+      "creator": "DNA369 / WalT･ransHumaN",
+      "area": "sound-of-life",
+      "exhibit_id": "music-element",
+      "description": "Sound of Life 展示トラック 04。",
+      "status": "exhibited",
+      "commerce": null
+    },
+    {
+      "id": "work-dna369-sculpture",
+      "entity_type": "work",
+      "kind": "sculpture",
+      "title": "DNA369 — Double Helix Monument",
+      "creator": "KIZUNA MUSEUM II CENTERPIECE",
+      "area": "dna369-hall",
+      "exhibit_id": "dna369-sculpture",
+      "description": "DNA369 ホール中央の二重螺旋モニュメント彫刻。",
+      "status": "exhibited",
+      "commerce": null
+    },
+    {
+      "id": "work-beyond-knot",
+      "entity_type": "work",
+      "kind": "sculpture",
+      "title": "Beyond Reality — Golden Torus Knot",
+      "creator": "KIZUNA PROCEDURAL SCULPTURE",
+      "area": "beyond-reality",
+      "exhibit_id": "beyond-knot",
+      "description": "Beyond Reality 展望空間の黄金トーラス結び目彫刻。",
+      "status": "exhibited",
+      "commerce": null
+    },
+    {
+      "id": "work-sky-garden-ring",
+      "entity_type": "work",
+      "kind": "sculpture",
+      "title": "Sky Garden — Levitating Horizon Ring",
+      "creator": "PLANET GENESIS PHASE 1",
+      "area": "sky-garden",
+      "exhibit_id": "sky-garden-ring",
+      "description": "Sky Garden 水盤上空の黄金浮遊リング。",
+      "status": "exhibited",
+      "commerce": null
+    }
+  ],
+  "products": [],
+  "connections": {
+    "protocol": "kizuna-world-connection/0.1",
+    "read_only": true,
+    "portals": [],
+    "neighbors": [],
+    "note": "Read-only extension slot for linking sibling worlds via public static manifest URLs."
+  },
+  "capabilities": {
+    "camera": [
+      "first",
+      "third",
+      "overview",
+      "free",
+      "smoothed-transition",
+      "posture-preserved",
+      "third-person-avatar",
+      "free-drag-pinch-wheel-pan"
+    ],
+    "movement": [
+      "wasd",
+      "arrows",
+      "shift-run",
+      "dynamic-left-touch-joystick",
+      "joystick-walk-to-run",
+      "right-touch-drag-look",
+      "multi-touch",
+      "sensitivity-setting"
+    ],
+    "ui": [
+      "hud-toggle-appreciation-mode",
+      "fullscreen-when-supported",
+      "safe-area-insets",
+      "first-visit-guide-once",
+      "settings-panel-gear",
+      "minimal-hud"
+    ],
+    "navigation": {
+      "current_area": "data-driven from WORLD_MANIFEST.areas",
+      "return_to_entrance": "world.spawn",
+      "area_teleport": "safe spawn coordinates per area id"
+    },
+    "graphics": {
+      "presets": [
+        "auto",
+        "low",
+        "medium",
+        "high"
+      ],
+      "auto_adaptive": "fps-driven DPR (1.0-1.75) and camera far / fog density steps",
+      "low_detail_culling": "hides non-essential decorative instanced meshes only",
+      "initial_compressed_target_mb": 5,
+      "target_is_absolute": false
+    },
+    "sound": {
+      "engine": "WebAudio procedural (user-gesture start only, no autoplay)",
+      "bgm": "procedural ambient BGM (placeholder)",
+      "environment_noise": "procedural wind & water subtle noise (toggleable)",
+      "area_profiles": "area-id to acoustic/timbre parameter map extension base",
+      "controls": [
+        "bgm-toggle",
+        "volume-slider",
+        "mute",
+        "env-sound-toggle"
+      ],
+      "background": "auto-attenuate and suspend on hidden tab"
+    },
+    "memory": {
+      "storage": "localStorage",
+      "key": "kizuna-world-memory",
+      "version": 2,
+      "stores": [
+        "player position/yaw/pitch",
+        "camera view mode",
+        "sensitivity",
+        "graphics quality",
+        "volume/mute/envSound",
+        "hud visibility"
+      ],
+      "restore": "fallback to safe world.spawn if colliding or outside island",
+      "reset": "settings panel reset button"
+    },
+    "agent_interface": {
+      "access": "read-only",
+      "discovery": "GET world-manifest.json",
+      "common_collections": [
+        "areas",
+        "facilities",
+        "exhibits",
+        "works",
+        "products"
+      ],
+      "connections_slot": "connections",
+      "runtime_state": "window.KIZUNA_WORLD_ENGINE (getState, getAreas, getManifestIndex, getEntityById)",
+      "write_api": null,
+      "payments": null,
+      "personal_data": null
+    }
+  },
+  "agent_interface_design": {
+    "discovery": "GET world-manifest.json (static, cacheable, read-only)",
+    "schema_versioning": "stable ids across areas/facilities/exhibits/works/products; additive fields only within 0.x",
+    "interoperability_hypothesis": "other worlds publish the same v0.1 entity schema and connect via read-only public URLs in connections.portals",
+    "purchase_flow_hypothesis": "agent discovers work/product -> presents to human -> human approves externally (no checkout or write API in this world)",
+    "write_api": null,
+    "transactions": null,
+    "secrets": null
+  },
+  "performance_budget": {
+    "constraint_source": "SPEC-II v2.0 design target (not a hosting platform limit)",
+    "deferred_assets": [
+      "assets/bamboo.js"
+    ],
+    "initial_compressed_target_mb": 5
+  },
+  "note": "Read-only WORLD ENGINE Ω 1.0 manifest for PLANET GENESIS phase 1. No personal data, no credentials, no payment or write API."
+}
