@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <link rel="icon" href="data:,">
-<title>KIZUNA MUSEUM II — FLOATING ISLAND</title>
+<title>KIZUNA MUSEUM III — FLOATING ISLAND</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -273,7 +273,7 @@
 <body>
 
 <div id="loader">
-  <div class="loader-title">KIZUNA MUSEUM II</div>
+  <div class="loader-title">KIZUNA MUSEUM III</div>
   <div class="loader-sub">FLOATING ISLAND — LOADING</div>
   <div class="loader-bar"><div class="loader-fill"></div></div>
 </div>
@@ -284,7 +284,7 @@
 <div class="hud">
   <div class="hud-top">
     <div class="brand-card">
-      <div class="brand-title">KIZUNA MUSEUM II</div>
+      <div class="brand-title">KIZUNA MUSEUM III</div>
       <div class="brand-sub">FLOATING ISLAND</div>
       <div class="area-pill"><span class="area-dot" id="area-dot"></span><span id="area-label">EXTERIOR — FLOATING ISLAND</span></div>
     </div>
@@ -292,6 +292,7 @@
     <div class="hud-right">
       <div class="btn-row">
         <button class="hud-btn" id="bgm-btn" type="button">♪ BGM（仮）: OFF</button>
+        <button class="hud-btn" id="view-btn" type="button">俯瞰ビュー (V)</button>
         <button class="hud-btn" id="guide-toggle" type="button">操作ガイド</button>
       </div>
       <div class="guide-box" id="guide-box">
@@ -330,7 +331,7 @@
 <script src="./assets/three.min.js"></script>
 <script src="./assets/sculpture.js"></script>
 <script src="./assets/bench.js"></script>
-<script src="./assets/bamboo.js"></script>
+<!-- bamboo.js is lazy-loaded after first frame (MUSEUM III) -->
 
 <script>
 (function () {
@@ -341,7 +342,7 @@
    * ============================================================================ */
   const WORLD_MANIFEST = {
     meta: {
-      title: 'KIZUNA MUSEUM II',
+      title: 'KIZUNA MUSEUM III',
       subtitle: 'FLOATING ISLAND',
       producer: 'Produced by KIZUNA',
       eyeHeight: 1.65,
@@ -3611,6 +3612,59 @@
     }
   }
 
+
+  // MUSEUM III: SKY GARDEN — small terrace at east promenade terminus (PLANET GENESIS phase 1)
+  function buildSkyGarden() {
+    const cx = 33.0, cz = 13.0, R = 4.2;
+    const terrace = new THREE.Mesh(
+      new THREE.CylinderGeometry(R, R + 0.25, 0.14, 40),
+      makeTiledMat('marble', 2.2, 2.2, { fallbackColor: 0xd9d1c2, tint: 0xf7f2ea, roughness: 0.35, envMapIntensity: 0.6 })
+    );
+    terrace.position.set(cx, 0.07, cz);
+    scene.add(terrace);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R - 0.12, 0.045, 8, 64), MATS.goldAccent);
+    ring.rotation.x = Math.PI / 2; ring.position.set(cx, 0.16, cz); scene.add(ring);
+    // Pergola arch facing the museum (west)
+    const postGeo = new THREE.CylinderGeometry(0.09, 0.11, 3.1, 10);
+    for (const dz of [-1.7, 1.7]) {
+      const post = new THREE.Mesh(postGeo, MATS.bronzeTrim);
+      post.position.set(cx - 2.6, 1.55, cz + dz); scene.add(post);
+      circleColliders.push({ x: cx - 2.6, z: cz + dz, r: 0.16 });
+    }
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.07, 8, 32, Math.PI), MATS.goldAccent);
+    arch.position.set(cx - 2.6, 3.1, cz); arch.rotation.y = Math.PI / 2; scene.add(arch);
+    // Planters with shrubs + flowers around the rim (east half open to the sky view)
+    const shrubMat = new THREE.MeshStandardMaterial({ color: 0x3f7d4e, roughness: 0.9 });
+    const flowerMats = [0xff8fb3, 0xffd670, 0xb79cff].map(c =>
+      new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, emissive: c, emissiveIntensity: 0.18 }));
+    for (let i = 0; i < 7; i++) {
+      const a = -2.4 + i * 0.8; // around rim, gap at west entrance
+      const px = cx + Math.cos(a) * (R - 0.55), pz = cz + Math.sin(a) * (R - 0.55);
+      const planter = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.5, 12), MATS.bronzeTrim);
+      planter.position.set(px, 0.39, pz); scene.add(planter);
+      const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), shrubMat);
+      shrub.position.set(px, 0.95, pz); shrub.scale.y = 0.82; scene.add(shrub);
+      for (let f = 0; f < 5; f++) {
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), flowerMats[(i + f) % 3]);
+        const fa = f * 1.256 + i;
+        fl.position.set(px + Math.cos(fa) * 0.34, 1.12 + (f % 2) * 0.12, pz + Math.sin(fa) * 0.34);
+        scene.add(fl);
+      }
+      circleColliders.push({ x: px, z: pz, r: 0.45 });
+    }
+    // Central sky-basin: shallow reflective disc + levitating gold ring (animated via floatingKnots)
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 0.22, 28), OBJ_MATS.dark);
+    basin.position.set(cx + 0.6, 0.25, cz); scene.add(basin);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(0.78, 28),
+      new THREE.MeshStandardMaterial({ color: 0x49d5ff, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.75, envMapIntensity: 1.2 }));
+    water.rotation.x = -Math.PI / 2; water.position.set(cx + 0.6, 0.37, cz); scene.add(water);
+    const skyRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 8, 40), MATS.goldAccent);
+    skyRing.position.set(cx + 0.6, 1.7, cz); skyRing.rotation.x = Math.PI / 2.4; scene.add(skyRing);
+    animState.floatingKnots.push({ mesh: skyRing, baseY: 1.7, amp: 0.14, speed: 0.9, rot: 0.4 });
+    circleColliders.push({ x: cx + 0.6, z: cz, r: 0.98 });
+    addCaptionStand(cx - 1.9, cz - 2.2, -0.9, 'AREA 06', 'SKY GARDEN', 'PLANET GENESIS — PHASE 1', 'MUSEUM III', false);
+  }
+
   // Build full world from WORLD_MANIFEST
   buildLights();
   buildSky();
@@ -3624,6 +3678,7 @@
   buildBambooGarden();
   buildSoundOfLife();
   buildBeyondReality();
+  buildSkyGarden();
 
   /* ============================================================================
    * 9. PLAYER NAVIGATION, COLLISION & ISLAND EDGE CLAMP
@@ -3709,11 +3764,18 @@
    * 10. CONTROLS: PC (WASD/Arrows + Drag) & MOBILE (1-Finger Drag + Hold Pad)
    * ============================================================================ */
   const keys = Object.create(null);
+  let viewMode = new URLSearchParams(location.search).get('view') === 'overview' ? 'overview' : 'first';
+  const viewBtn = document.getElementById('view-btn');
+  function syncViewBtn() { if (viewBtn) { viewBtn.textContent = viewMode === 'overview' ? '一人称ビュー (V)' : '俯瞰ビュー (V)'; viewBtn.classList.toggle('active', viewMode === 'overview'); } }
+  function toggleView() { viewMode = viewMode === 'overview' ? 'first' : 'overview'; syncViewBtn(); }
+  if (viewBtn) viewBtn.addEventListener('click', toggleView);
+  syncViewBtn();
   const padState = { left: false, forward: false, right: false };
   let modalOpen = false;
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape' && modalOpen) { closeModal(); return; }
+    if (e.code === 'KeyV' && !e.repeat) toggleView();
     keys[e.code] = true;
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -3911,6 +3973,7 @@
         break;
       }
     }
+    if (Math.hypot(x - 33.0, z - 13.0) <= 4.6) { text = '06 SKY GARDEN — PLANET GENESIS'; dot = '#7ee2a8'; }
     if (text.startsWith('EXTERIOR')) {
       for (const c of WORLD_MANIFEST.corridors) {
         if (x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ) {
@@ -4060,8 +4123,14 @@
       }
     }
 
-    camera.position.set(player.x, WORLD_MANIFEST.meta.eyeHeight, player.z);
-    camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    if (viewMode === 'overview') {
+      const back = 15;
+      camera.position.set(player.x + Math.sin(player.yaw) * back, 17, player.z + Math.cos(player.yaw) * back);
+      camera.lookAt(player.x - Math.sin(player.yaw) * 6, 0, player.z - Math.cos(player.yaw) * 6);
+    } else {
+      camera.position.set(player.x, WORLD_MANIFEST.meta.eyeHeight, player.z);
+      camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    }
     updateAreaIndicator();
 
     // 2. Waterfalls UV scroll, spray mist undulation & water surface caustics drift
@@ -4160,6 +4229,13 @@
 
   // Start rendering & dismiss loader smoothly
   animate();
+  // MUSEUM III lazy load: bamboo grove geometry (~75KB) after first frame
+  requestIdleCallback(() => {
+    const sc = document.createElement('script');
+    sc.src = './assets/bamboo.js';
+    sc.onload = () => { try { buildBambooGarden(); } catch (_) {} };
+    document.head.appendChild(sc);
+  }, { timeout: 4000 });
   requestAnimationFrame(() => {
     const loader = document.getElementById('loader');
     if (loader) {

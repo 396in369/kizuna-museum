@@ -1,0 +1,44 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KIZUNA MUSEUM III — VISUAL BLUEPRINT</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1226;color:#eef2ff;margin:0;padding:24px}h1{font-size:22px}section{background:#141d3a;border-radius:14px;padding:18px;margin:16px 0}svg{width:100%;height:auto;background:#0e1730;border-radius:10px}img{max-width:320px;border-radius:10px;margin-right:12px}.sw{display:inline-block;width:64px;height:44px;border-radius:8px;margin:4px;vertical-align:top;font-size:10px;padding:4px;color:#111}small{color:#aab6dd}</style>
+<h1>KIZUNA MUSEUM III｜VISUAL BLUEPRINT <small>PLANET GENESIS Phase 1 / 候補ブランチ museum-iii（未公開）</small></h1>
+<section><h2>鳥瞰（平面配置）</h2><svg viewBox="0 0 840 740">
+<ellipse cx="420" cy="370" rx="400" ry="350" fill="#1d2c52" stroke="#49d5ff"/>
+<g fill="#f4f1ea" stroke="#c9a24b" font-size="15" text-anchor="middle">
+<rect x="320" y="500" width="200" height="120"/><rect x="330" y="280" width="180" height="180"/>
+<rect x="120" y="280" width="160" height="180"/><rect x="560" y="280" width="160" height="180"/>
+<rect x="320" y="120" width="200" height="120"/></g>
+<g fill="#16203f" font-size="15" text-anchor="middle">
+<text x="420" y="565">01 ORIGIN GATE</text><text x="420" y="375">02 DNA369 HALL</text>
+<text x="200" y="375">03 ART GALLERY</text><text x="640" y="375">04 SOUND OF LIFE</text>
+<text x="420" y="185">05 BEYOND REALITY</text></g>
+<circle cx="750" cy="500" r="42" fill="#2e6b46" stroke="#7ee2a8" stroke-width="3"/>
+<text x="750" y="495" fill="#fff" font-size="13" text-anchor="middle">06</text>
+<text x="750" y="515" fill="#fff" font-size="13" text-anchor="middle">SKY GARDEN</text>
+<path d="M480 640 Q620 600 715 525" stroke="#ffd670" fill="none" stroke-dasharray="6 5" stroke-width="3"/>
+<text x="420" y="705" fill="#aab6dd" font-size="13" text-anchor="middle">浮遊島 84×74m / 東プロムナード終端にSKY GARDEN（中心 x=33,z=13, r=4.2m）/ 破線=散策路</text></svg></section>
+<section><h2>立面（SKY GARDEN）</h2><svg viewBox="0 0 840 300">
+<rect x="120" y="240" width="600" height="16" fill="#d9d1c2"/><rect x="120" y="256" width="600" height="8" fill="#c9a24b"/>
+<rect x="250" y="90" width="10" height="150" fill="#8a6a3b"/><rect x="580" y="90" width="10" height="150" fill="#8a6a3b"/>
+<path d="M255 95 A170 120 0 0 1 585 95" stroke="#ffd670" stroke-width="7" fill="none"/>
+<ellipse cx="460" cy="232" rx="70" ry="12" fill="#49d5ff"/><rect x="395" y="232" width="130" height="14" fill="#22283d"/>
+<ellipse cx="460" cy="150" rx="46" ry="12" fill="none" stroke="#ffd670" stroke-width="5"/>
+<g><rect x="170" y="205" width="34" height="35" fill="#8a6a3b"/><circle cx="187" cy="185" r="26" fill="#3f7d4e"/>
+<rect x="640" y="205" width="34" height="35" fill="#8a6a3b"/><circle cx="657" cy="185" r="26" fill="#3f7d4e"/></g>
+<text x="420" y="60" fill="#eef2ff" font-size="15" text-anchor="middle">パーゴラアーチ 高さ約4.8m（柱3.1m＋アーチ）／浮遊ゴールドリング／空の水盤／プランター7基</text></svg></section>
+<section><h2>一人称・俯瞰（実画面）</h2>
+<img src="../iii-sky-garden-mobile.png" alt="SKY GARDEN 一人称（スマホ幅実画面）">
+<img src="../iii-overview-mobile.png" alt="SKY GARDEN 俯瞰（スマホ幅実画面）">
+<p><small>切替: HUD「俯瞰ビュー (V)」/ キー V / URL ?view=overview。移動は一人称のまま、カメラのみ俯瞰。</small></p></section>
+<section><h2>素材</h2>
+<span class="sw" style="background:#f7f2ea">白大理石<br>テラス</span>
+<span class="sw" style="background:#ffd670">ゴールド<br>リング/縁</span>
+<span class="sw" style="background:#8a6a3b;color:#fff">ブロンズ<br>柱/プランター</span>
+<span class="sw" style="background:#3f7d4e;color:#fff">植栽グリーン</span>
+<span class="sw" style="background:#49d5ff">空の水盤</span>
+<span class="sw" style="background:#ff8fb3">花（桃/黄/紫）</span>
+<p><small>既存CC0テクスチャ（大理石等）と既存マテリアルを再利用。新規外部素材・課金なし。</small></p></section>
+<section><h2>性能予算</h2><p>5MBはSPEC-II v2.0の「初期圧縮転送5MB以内」という設計目標であり、ホスティング側の上限ではない。
+実測（候補）: 総資産 約3.42MB（生）/ gzip合計 約1.31MB。竹林ジオメトリ assets/bamboo.js（約75KB）は初回描画後に遅延ロードし、初期ロードから分離。
+スマホ実機FPSは未計測（エミュレーション＋ソフトウェア描画の数値は実機性能を示さない）。</p></section>
+</html>
