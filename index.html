@@ -51,6 +51,7 @@ header{display:block}#music{margin-top:12px;padding:8px 12px;font-size:11px}
 <a target="_blank" rel="noopener noreferrer">作品を開く ↗</a>
 <button onclick="this.closest('dialog').close()">閉じる</button></dialog>
 <script src="assets/three.min.js"></script>
+<script src="assets/sculpture.js"></script>
 <script>
 'use strict';
 const EXHIBITS = [
@@ -67,7 +68,63 @@ const $=selector=>document.querySelector(selector);
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(58,1,.03,40);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 $('#room').prepend(renderer.domElement);
-camera.position.set(0,1.62,.65);
+camera.position.set(0,1.62,3.2);
+
+// The wall images are DOM elements. Render the center exhibit above them.
+const foreground=new THREE.WebGLRenderer({alpha:true,antialias:true});
+foreground.domElement.style.cssText='position:absolute;inset:0;pointer-events:none';
+$('#room').append(foreground.domElement);
+const exhibit=new THREE.Scene();
+function parseSculpture(obj){
+  const materials={
+    gold:new THREE.MeshStandardMaterial({color:0xffc449,metalness:.9,roughness:.3,emissive:0x664009}),
+    dark:new THREE.MeshStandardMaterial({color:0x363638,emissive:0x19191b}),
+    wood:new THREE.MeshStandardMaterial({color:0x955831,emissive:0x472813})
+  };
+  const vertices=[null], normals=[null], parts=[];
+  let part;
+  for(const line of obj.split('\n')){
+    const [op,...args]=line.trim().split(/\s+/);
+    if(op==='o'){
+      part={name:args[0],positions:[],normals:[]};
+      parts.push(part);
+    }else if(op==='usemtl') part.material=materials[args[0]];
+    else if(op==='v') vertices.push(args.map(Number));
+    else if(op==='vn') normals.push(args.map(Number));
+    else if(op==='f'){
+      const face=args.map(token=>token.split('/'));
+      for(let i=1;i<face.length-1;i++){
+        for(const [v,,vn] of [face[0],face[i],face[i+1]]){
+          part.positions.push(...vertices[v]);
+          part.normals.push(...normals[vn]);
+        }
+      }
+    }
+  }
+  const group=new THREE.Group();
+  for(const {name,positions,normals,material} of parts){
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.name=name;
+    group.add(mesh);
+  }
+  // The pedestal starts at zero on the up axis. Some exports are already Y-up.
+  const base=group.getObjectByName('Pedestal').geometry;
+  base.computeBoundingBox();
+  if(base.boundingBox.min.z>base.boundingBox.min.y){
+    // Blender (x,y,z) -> Three.js (x,z,-y), including normals.
+    for(const mesh of group.children) mesh.geometry.rotateX(-Math.PI/2);
+  }
+  return group;
+}
+const centerpiece=parseSculpture(window.SCULPTURE_OBJ);
+const sculpture=centerpiece.getObjectByName('DNA369_Sculpture');
+const spot=new THREE.SpotLight(0xfff4dd,55,10,Math.PI/3,.55);
+spot.position.set(1.6,3.7,2.1);
+spot.target.position.y=1.1;
+exhibit.add(centerpiece,spot,spot.target);
 const half=4.7, height=3.8, panels=[];
 const cube=new THREE.BoxGeometry();
 function box(parent,x,y,z,w,h,d,color){
@@ -168,6 +225,7 @@ scene.updateMatrixWorld();
 const view=new THREE.Matrix4(), transform=new THREE.Matrix4();
 function draw(){
   renderer.render(scene,camera);
+  foreground.render(exhibit,camera);
   view.makeScale(1,-1,1).multiply(camera.matrixWorldInverse);
   for(const {el,anchor} of panels){
     transform.multiplyMatrices(view,anchor.matrixWorld);
@@ -179,6 +237,7 @@ function resize(){
   camera.fov=camera.aspect<.75?68:58;
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+  foreground.setPixelRatio(renderer.getPixelRatio());foreground.setSize(innerWidth,innerHeight);
   const distance=innerHeight*.5*camera.projectionMatrix.elements[5];
   $('#art').style.perspective=distance+'px';
   draw();
@@ -190,6 +249,8 @@ function inspect(e){
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
   const hit=ray.intersectObjects(panels.map(p=>p.frame),false)[0];
   if(!hit)return;
+  const obstruction=ray.intersectObjects(centerpiece.children,false)[0];
+  if(obstruction && obstruction.distance<hit.distance)return;
   const {work}=panels.find(p=>p.frame===hit.object);
   $('dialog img').hidden=!work.image;
   if(work.image)$('dialog img').src=work.image;
@@ -237,6 +298,12 @@ function animate(now){
     pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp'));
   velocity.normalize().applyAxisAngle(up,yaw);
   camera.position.addScaledVector(velocity,dt*2.1).clampScalar(-half+.55,half-.55);
+  const pos=camera.position, radius=Math.hypot(pos.x,pos.z);
+  if(radius<1){
+    pos.x/=radius;
+    pos.z/=radius;
+  }
+  sculpture.rotation.y+=dt*.18;
   draw();requestAnimationFrame(animate);
 }
 requestAnimationFrame(animate);
