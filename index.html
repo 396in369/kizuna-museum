@@ -330,6 +330,7 @@
 <script src="./assets/three.min.js"></script>
 <script src="./assets/sculpture.js"></script>
 <script src="./assets/bench.js"></script>
+<script src="./assets/bamboo.js"></script>
 
 <script>
 (function () {
@@ -1421,9 +1422,13 @@
     bench: new THREE.MeshStandardMaterial({
       color: 0xffffff, map: makeWoodFallbackTex(),
       roughness: 0.66, metalness: 0.06, envMapIntensity: 0.35
-    })
+    }),
+    bamboo_culm: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, envMapIntensity: 0.3 }),
+    bamboo_leaf: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, envMapIntensity: 0.3, alphaTest: 0.45, side: THREE.DoubleSide })
   };
   safeLoadTexture('./assets/bench.jpg', OBJ_MATS.bench);
+  safeLoadTexture('./assets/bamboo-culm.jpg', OBJ_MATS.bamboo_culm);
+  safeLoadTexture('./assets/bamboo-leaf.png', OBJ_MATS.bamboo_leaf);
 
   // Collision registry (built in lockstep with geometry)
   const aabbColliders = [];   // { minX, maxX, minZ, maxZ }
@@ -3169,6 +3174,25 @@
     }
   }
 
+  function buildBambooGarden() {
+    if (typeof window.BAMBOO_OBJ !== 'string' || window.BAMBOO_OBJ.length < 50) return;
+    const tpl = parseOBJ(window.BAMBOO_OBJ, OBJ_MATS, 'bamboo_culm');
+    const spots = [
+      { x: -11.5, z: 21, s: 1.0, ry: 0.4 },
+      { x: 11.5, z: 21, s: 1.0, ry: 2.6 },
+      { x: -11, z: 28, s: 0.8, ry: 1.8 },
+      { x: 11, z: 28, s: 0.8, ry: 5.1 }
+    ];
+    for (const sp of spots) {
+      const b = tpl.clone();
+      b.scale.setScalar(sp.s);
+      b.position.set(sp.x, 0, sp.z);
+      b.rotation.y = sp.ry;
+      scene.add(b);
+      circleColliders.push({ x: sp.x, z: sp.z, r: 1.6 * sp.s });
+    }
+  }
+
   function buildSoundOfLife() {
     // 04 SOUND OF LIFE: X[14, 30], Z[-9, 9], H = 8 — Dark immersive acoustic chamber
     const floor = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.08, 18.2), MATS.darkFloor);
@@ -3597,6 +3621,7 @@
   buildDNA369Hall();
   buildCorridors();
   buildArtGallery();
+  buildBambooGarden();
   buildSoundOfLife();
   buildBeyondReality();
 
