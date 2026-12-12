@@ -79,7 +79,10 @@ function parseSculpture(obj){
   const materials={
     gold:new THREE.MeshStandardMaterial({color:0xffc449,metalness:.9,roughness:.3,emissive:0x664009}),
     dark:new THREE.MeshStandardMaterial({color:0x363638,emissive:0x19191b}),
-    wood:new THREE.MeshStandardMaterial({color:0x955831,emissive:0x472813})
+    wood:new THREE.MeshStandardMaterial({color:0x955831,emissive:0x472813}),
+    silver:new THREE.MeshStandardMaterial({color:0xd7dde8,metalness:.95,roughness:.2,emissive:0x222831}),
+    glow:new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xff9a33,emissiveIntensity:1.6}),
+    glow_blue:new THREE.MeshStandardMaterial({color:0xbfe0ff,emissive:0x4488ff,emissiveIntensity:1.4})
   };
   const vertices=[null], normals=[null], parts=[];
   let part;
@@ -111,7 +114,7 @@ function parseSculpture(obj){
     group.add(mesh);
   }
   // The pedestal starts at zero on the up axis. Some exports are already Y-up.
-  const base=group.getObjectByName('Pedestal').geometry;
+  const base=(group.getObjectByName('Pedestal')||group.children[0]).geometry;
   base.computeBoundingBox();
   if(base.boundingBox.min.z>base.boundingBox.min.y){
     // Blender (x,y,z) -> Three.js (x,z,-y), including normals.
@@ -120,7 +123,7 @@ function parseSculpture(obj){
   return group;
 }
 const centerpiece=parseSculpture(window.SCULPTURE_OBJ);
-const sculpture=centerpiece.getObjectByName('DNA369_Sculpture');
+const sculpture=centerpiece;
 const spot=new THREE.SpotLight(0xfff4dd,55,10,Math.PI/3,.55);
 spot.position.set(1.6,3.7,2.1);
 spot.target.position.y=1.1;
