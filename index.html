@@ -1027,7 +1027,7 @@
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x4b7fc0);
-  scene.fog = new THREE.FogExp2(0xd8c8b6, 0.0020);
+  scene.fog = new THREE.FogExp2(0xd5e6f5, 0.0020);
 
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.12, 340);
   camera.rotation.order = 'YXZ';
@@ -2375,11 +2375,11 @@
     curHemi: 0.34,
     curSun: 1.12,
     curFill: 0.24,
-    fogDayColor: new THREE.Color(0xd8c8b6),
-    fogWarmColor: new THREE.Color(0xdcc9b0),
+    fogDayColor: new THREE.Color(0xd5e6f5),
+    fogWarmColor: new THREE.Color(0xe6e4e2),
     fogSoundColor: new THREE.Color(0x0b1024),
     fogBeyondColor: new THREE.Color(0x070a18),
-    tmpFogColor: new THREE.Color(0xd8c8b6)
+    tmpFogColor: new THREE.Color(0xd5e6f5)
   };
 
   function buildLights() {
@@ -2456,13 +2456,27 @@
     g.addColorStop(0.28,  '#265fae');
     g.addColorStop(0.40,  '#5f9ad1');
     g.addColorStop(0.465, '#b6cde2');
-    g.addColorStop(0.502, '#f5c790');
-    g.addColorStop(0.538, '#fce1b6');
-    g.addColorStop(0.60,  '#e0cab6');
+    g.addColorStop(0.502, '#d5e6f5');
+    g.addColorStop(0.538, '#fff4e8');
+    g.addColorStop(0.60,  '#dce6f2');
     g.addColorStop(0.74,  '#a3b5cc');
     g.addColorStop(1.0,   '#6c84a6');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 512);
+
+    // SphereGeometry longitude starts at -X. Wrap the dawn glow across the UV seam.
+    const [sx, , sz] = WORLD_MANIFEST.lights.sun.pos;
+    const sunrise = 512 * Math.atan2(sz, -sx) / (2 * Math.PI);
+    ctx.save();
+    ctx.scale(1, 0.32);
+    for (const x of [sunrise - 512, sunrise, sunrise + 512]) {
+      const glow = ctx.createRadialGradient(x, 775, 0, x, 775, 148);
+      glow.addColorStop(0, 'rgba(255,193,134,0.86)');
+      glow.addColorStop(1, 'rgba(255,211,168,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 620, 512, 310);
+    }
+    ctx.restore();
 
     // Delicate high-altitude morning cirrus streaks
     for (let i = 0; i < 28; i++) {
@@ -2489,7 +2503,12 @@
       new THREE.SphereGeometry(265, 36, 22),
       new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false })
     );
-    scene.add(sky);
+    // Keep celestial objects inside even the LOW far plane (185).
+    sky.material.depthWrite = false;
+    sky.renderOrder = -1000;
+    skyFrame.scale.setScalar(0.68);
+    skyFrame.add(sky);
+    scene.add(skyFrame);
 
     // 3D Morning Sun Disc, Corona & Crepuscular Rays aligned exactly with WORLD_MANIFEST.lights.sun.pos
     const sunDir = new THREE.Vector3(...WORLD_MANIFEST.lights.sun.pos).normalize();
@@ -2506,7 +2525,7 @@
     );
     sunCorona.position.copy(sunPos);
     sunCorona.lookAt(0, 0, 0);
-    scene.add(sunCorona);
+    skyFrame.add(sunCorona);
     animState.sunCorona = sunCorona;
 
     // Wide atmospheric morning glow halo behind sun corona (centered gradient so zero edge seam)
@@ -2530,7 +2549,7 @@
     );
     sunWideGlow.position.copy(sunDir.clone().multiplyScalar(242));
     sunWideGlow.lookAt(0, 0, 0);
-    scene.add(sunWideGlow);
+    skyFrame.add(sunWideGlow);
 
     // Subtle morning crepuscular sun-shafts streaming diagonally toward the floating island
     const shaftTex = makeVerticalGradientTex('rgba(255, 232, 182, 0.15)', 'rgba(255, 222, 165, 0.05)', 'rgba(255, 215, 155, 0.0)', 16, 128);
@@ -2551,6 +2570,89 @@
       shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), sunDir);
       scene.add(shaft);
       decorObjects.push(shaft);
+    }
+  }
+
+  function buildPanorama() {
+    const tau = Math.PI * 2;
+    const haze = new THREE.Color(0xd5e6f5);
+    // Two continuous ridges. Fade the foothills into the existing cloud strata.
+    for (const [radius, height, tint] of [[132, 23, 0xa2bad4], [109, 13, 0x819fbf]]) {
+      const positions = [], colors = [], indices = [];
+      for (let i = 0; i <= 192; i++) {
+        const a = tau * i / 192;
+        const r = radius + 3 * Math.sin(7 * a);
+        const peak = height * (0.52 + 0.23 * Math.sin(9*a + radius)
+          + 0.16 * Math.cos(17*a) + 0.09 * Math.sin(43*a + radius));
+        for (const [y, inset, fade, alpha] of [[peak, 0, 0, 1], [0, 5, 0.62, 0.95], [-12, 9, 1, 0]]) {
+          positions.push(Math.cos(a)*(r-inset), y, Math.sin(a)*(r-inset));
+          const c = new THREE.Color(tint).lerp(haze, fade);
+          colors.push(c.r, c.g, c.b, alpha);
+        }
+        if (i) for (const k of [3*i, 3*i+1]) indices.push(k-3,k+1,k, k-3,k-2,k+1);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 4));
+      geo.setIndex(indices);
+      const ridge = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        vertexColors: true, transparent: true, depthWrite: false
+      }));
+      ridge.renderOrder = -radius;
+      scene.add(ridge);
+    }
+
+    // Batch all islands, sanctuaries and trees by primitive, with baked aerial perspective.
+    const rocks = [], columns = [], rings = [];
+    const stamp = new THREE.Object3D();
+    const up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < 14; i++) {
+      const angle = tau * (i + 0.32) / 14;
+      const radius = 73 + (i * 17 % 30);
+      const x = radius * Math.cos(angle), z = radius * Math.sin(angle);
+      const y = 5 + (i * 7 % 13);
+      const size = 5 + i % 4;
+      function add(batch, dx, dy, dz, w, h, d, color, axis = up) {
+        stamp.position.set(x + dx, y + dy, z + dz);
+        stamp.scale.set(w, h, d);
+        stamp.quaternion.setFromUnitVectors(up, axis);
+        stamp.updateMatrix();
+        batch.push([stamp.matrix.clone(), new THREE.Color(color).lerp(haze, 0.24 + (radius-73)*0.015)]);
+      }
+      add(columns, 0,-3,0, size,6,size, 0x617e98);
+      add(rocks, 0,0,0, size,1.1,size, 0x719c98);
+      if (i % 4 === 0) {
+        const h = 12 + i/2;
+        add(columns, 0,h/2,0, 1.25,h,1.25, 0x405c73, up.clone().negate());
+        for (let j = 0; j < 7; j++) {
+          const a = tau*j/7, reach = 5 + j%3;
+          const limb = new THREE.Vector3(reach*Math.cos(a), 4+j%3, reach*Math.sin(a));
+          add(columns, limb.x/2,h-6+limb.y/2,limb.z/2, 0.5,limb.length(),0.5, 0x405c73, limb.clone().normalize().negate());
+          add(rocks, limb.x,h-6+limb.y,limb.z, 5,2.6,5, 0x457b82);
+        }
+        add(rocks, 0,h+2,0, 7,3.8,7, 0x598e8d);
+      } else {
+        for (let j = 0; j < 6; j++) {
+          const a = tau*j/6;
+          const h = 5 + (i+j*3)%7;
+          add(columns, 3*Math.cos(a),h/2,3*Math.sin(a), 0.86,h,0.86, 0xfff9ed, up.clone().negate());
+        }
+        add(rocks, 0,6,0, 4.8,0.65,4.8, 0xffffff);
+        add(rings, 0,8,0, 5,5,5, 0xfff6de, new THREE.Vector3(0,0,1));
+      }
+    }
+    const material = new THREE.MeshBasicMaterial();
+    for (const [batch, geo] of [
+      [rocks, new THREE.IcosahedronGeometry(1, 0)],
+      [columns, new THREE.CylinderGeometry(1, 0.26, 1, 7)],
+      [rings, new THREE.TorusGeometry(1, 0.048, 4, 24)]
+    ]) {
+      const mesh = new THREE.InstancedMesh(geo, material, batch.length);
+      batch.forEach(([matrix, color], i) => {
+        mesh.setMatrixAt(i, matrix);
+        mesh.setColorAt(i, color);
+      });
+      scene.add(mesh);
     }
   }
 
@@ -5280,7 +5382,9 @@
 
   // Build full world from WORLD_MANIFEST
   buildLights();
+  const skyFrame = new THREE.Group();
   buildSky();
+  buildPanorama();
   buildFloatingIsland();
   buildCloudSea();
   buildGardens();
@@ -7024,6 +7128,7 @@
       hs.attr.needsUpdate = true;
     }
 
+    skyFrame.position.copy(camera.position);
     renderer.render(scene, camera);
   }
 
